@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useApp } from "@/components/Shell";
+import { IconPicker } from "@/components/IconPicker";
 import { Select } from "@/components/Select";
 import { DateField } from "@/components/DateField";
 import { store, errorText } from "@/lib/store";
@@ -26,6 +27,7 @@ export default function SettingsPage() {
       <section className="card stack">
         <Select label="Xem thử giao diện" value={preview} onChange={(v) => setPreview(v as Theme | "")} hint="Chỉ đổi trên máy bạn và về tự động khi tải lại trang."
           options={[{ value: "", label: "Tự động theo ngày" }, ...Object.entries(themes).map(([value, label]) => ({ value, label, swatch: value }))]} />
+        <IconPicker />
       </section>
       <form onSubmit={save}>
         <section className="card stack">
