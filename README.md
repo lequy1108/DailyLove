@@ -1,0 +1,57 @@
+# Góc của hai đứa
+
+Website riêng cho hai người: đếm ngày yêu, album ảnh, góc thú tội, giao diện tự đổi theo ngày lễ.
+
+## Chạy thử trên máy
+
+Cần Node.js 20.9 trở lên. Mở terminal trong thư mục này:
+
+```
+npm install
+npm run dev
+```
+
+Mở http://localhost:3000. Khi chưa nối Supabase, web chạy **chế độ dùng thử**: dữ liệu chỉ nằm trong trình duyệt đó và không chuyển sang bản thật.
+
+## Nối Supabase (để hai máy thấy chung dữ liệu)
+
+1. Tạo project mới trên supabase.com, chọn vùng Singapore cho gần.
+2. Vào **SQL Editor**, dán toàn bộ `supabase/schema.sql` và chạy.
+3. Vào **Authentication > Users**, tạo 2 tài khoản cho hai bạn (chọn tự xác nhận email). Trong phần cài đặt đăng nhập, **tắt cho phép người mới đăng ký**.
+4. Mở `supabase/them-hai-tai-khoan.sql`, sửa 2 email rồi chạy trong SQL Editor. Kết quả phải ra đúng 2 dòng.
+5. Chép `.env.example` thành `.env.local`, điền Project URL và khóa **publishable**. Không bao giờ dùng khóa **secret** ở đây.
+6. Chạy lại `npm run dev` rồi đăng nhập.
+
+## Đưa lên mạng bằng Vercel
+
+1. Đưa code lên một repo GitHub **riêng tư** (`.env.local` đã được loại sẵn).
+2. Trên vercel.com, chọn Import repo đó, thêm 2 biến môi trường giống `.env.local`, rồi Deploy.
+
+`vercel.json` gọi `/api/ping` mỗi ngày để project Supabase miễn phí có hoạt động, tránh bị tạm dừng.
+
+## Sửa ở đâu
+
+- Tên, ngày yêu, sinh nhật, hình phạt: trang **Cài đặt** trong web
+- Màu từng ngày lễ: đầu file `app/globals.css`
+- Khoảng ngày của từng giao diện: hàm `themeFor` trong `lib/dates.ts` (ngày Tết có sẵn tới 2036)
+- Đồ treo trên dây: `components/Garland.tsx`
+- Cảnh trang trí hai bên trên màn hình rộng (từ 1280px): `components/SideDecor.tsx`
+- Khoảng cách, bo góc, tốc độ chuyển động: các biến `--s*`, `--r-*`, `--ease` trong `app/globals.css`
+
+## Stocking Dock
+
+Thanh điều hướng ở `components/StockingDock.tsx`, phần kiểu nằm ở mục "Stocking Dock" trong `app/globals.css`. Không cần thư viện thêm. Tuyết và tất chỉ hiện khi `festive` là `true`; web này chỉ bật ở giao diện Noel:
+
+```tsx
+import { usePathname } from "next/navigation";
+import { StockingDock, destinations } from "@/components/StockingDock";
+
+<StockingDock items={destinations} current={usePathname()} festive={theme === "noel"} />
+```
+
+Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nên giữ tối đa 5 mục trên điện thoại).
+
+## Lưu ý
+
+- Ảnh được thu nhỏ còn tối đa 1600px trước khi tải lên. Hãy giữ ảnh gốc ở nơi khác.
+- Người quản lý Supabase xem được toàn bộ dữ liệu, kể cả lời thú tội đang hẹn ngày.

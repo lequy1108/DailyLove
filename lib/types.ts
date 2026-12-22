@@ -1,0 +1,16 @@
+export type Slot = "a" | "b";
+export type Settings = {
+  siteName: string; nameA: string; nameB: string;
+  startDate: string; birthdayA: string; birthdayB: string; // YYYY-MM-DD hoặc rỗng
+  punishments: string[];
+};
+export type Photo = { id: string; author: Slot; caption: string; place: string; taken_on: string; created_at: string };
+export type Confession = {
+  id: string; author: Slot; body: string; open_on: string | null;
+  status: "pending" | "forgiven" | "punished"; punishment: string | null; created_at: string;
+};
+export const defaults: Settings = {
+  siteName: "Góc của hai đứa", nameA: "Mình", nameB: "Người ấy", startDate: "", birthdayA: "", birthdayB: "",
+  punishments: ["Rửa bát 3 ngày", "Bao trà sữa", "Massage 10 phút", "Ôm 5 phút", "Hát một bài", "Nấu bữa tối"],
+};
+export const nameOf = (s: Settings, slot: Slot) => (slot === "a" ? s.nameA : s.nameB);

@@ -1,0 +1,57 @@
+import type { Settings } from "./types";
+
+// Mùng 1 Tết theo giờ Việt Nam
+const TET = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-02", "2031-01-23",
+  "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08", "2036-01-28"];
+
+export const todayVN = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+const num = (d: string) => { const [y, m, x] = d.split("-").map(Number); return Date.UTC(y, m - 1, x) / 864e5; };
+const str = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
+export const daysBetween = (a: string, b: string) => num(b) - num(a);
+export { num as toDay, str as fromDay };
+export const showDate = (d: string) => d.slice(0, 10).split("-").reverse().join("/");
+
+function nextYearly(md: string, today: string) {
+  const y = Number(today.slice(0, 4));
+  const d = str(num(`${y}-${md}`));
+  return d >= today ? d : str(num(`${y + 1}-${md}`));
+}
+
+export type Upcoming = { label: string; date: string; left: number };
+export function upcoming(s: Settings, today: string): Upcoming[] {
+  const list: [string, string | undefined][] = [
+    ["Noel", nextYearly("12-24", today)], ["Năm mới", nextYearly("01-01", today)],
+    ["Tết", TET.find((d) => d >= today)], ["Valentine", nextYearly("02-14", today)],
+    ["Quốc tế Phụ nữ 8/3", nextYearly("03-08", today)], ["Phụ nữ Việt Nam 20/10", nextYearly("10-20", today)],
+  ];
+  if (s.birthdayA) list.push([`Sinh nhật ${s.nameA}`, nextYearly(s.birthdayA.slice(5), today)]);
+  if (s.birthdayB) list.push([`Sinh nhật ${s.nameB}`, nextYearly(s.birthdayB.slice(5), today)]);
+  if (s.startDate && s.startDate <= today) {
+    const anniv = nextYearly(s.startDate.slice(5), today);
+    const years = Number(anniv.slice(0, 4)) - Number(s.startDate.slice(0, 4));
+    if (years > 0) list.push([`Kỷ niệm ${years} năm`, anniv]);
+    const hundred = Math.max(1, Math.ceil(daysBetween(s.startDate, today) / 100)) * 100;
+    list.push([`Tròn ${hundred.toLocaleString("vi-VN")} ngày`, str(num(s.startDate) + hundred)]);
+  }
+  return list.filter((x): x is [string, string] => !!x[1])
+    .map(([label, date]) => ({ label, date, left: daysBetween(today, date) }))
+    .sort((a, b) => a.left - b.left);
+}
+
+export const themes = {
+  thuong: "Ngày thường", noel: "Noel", nammoi: "Năm mới", tet: "Tết", valentine: "Valentine",
+  hoa: "8/3 và 20/10", sinhnhat: "Sinh nhật", kyniem: "Kỷ niệm",
+} as const;
+export type Theme = keyof typeof themes;
+
+export function themeFor(today: string, s?: Settings): Theme {
+  const md = today.slice(5);
+  if (s?.startDate && s.startDate < today && s.startDate.slice(5) === md) return "kyniem";
+  if (s && [s.birthdayA, s.birthdayB].some((b) => b && b.slice(5) === md)) return "sinhnhat";
+  if (md >= "02-12" && md <= "02-14") return "valentine"; // ưu tiên hơn Tết khi trùng
+  if (TET.some((t) => { const d = daysBetween(t, today); return d >= -14 && d <= 7; })) return "tet";
+  if (md >= "12-10" && md <= "12-26") return "noel";
+  if (md >= "12-30" || md <= "01-02") return "nammoi";
+  if ((md >= "03-05" && md <= "03-08") || (md >= "10-17" && md <= "10-20")) return "hoa";
+  return "thuong";
+}
