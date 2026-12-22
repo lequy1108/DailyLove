@@ -32,7 +32,7 @@ export default function Home() {
       {past.length > 0 && <section><h2>Ngày này năm xưa</h2><Hang photos={past.slice(0, 6)} /></section>}
       <section>
         <div className="head"><h2>Ảnh mới nhất</h2>{photos.length > 0 && <Link className="more" href="/anh">Xem cả album ({photos.length})</Link>}</div>
-        {photos.length ? <Hang photos={photos.slice(0, 6)} />
+        {photos.length ? <Hang photos={photos.slice(0, 6)} album={photos} />
           : <div className="card blank"><p>Dây còn trống, chưa có tấm ảnh nào.</p><Link className="btn" href="/anh">Treo tấm ảnh đầu tiên</Link></div>}
       </section>
     </>

@@ -38,7 +38,10 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [load]);
 
   const theme: Theme = !today ? "thuong" : preview || themeFor(today, settings ?? undefined);
-  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => { document.documentElement.dataset.theme = theme;
+    // thanh trạng thái của điện thoại đổi màu theo chủ đề
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  }, [theme]);
   useEffect(() => { window.scrollTo(0, 0); }, [path]); // để luôn thấy dây trang trí khi đổi trang
 
   if (!ready || !today) return <p className="wait">Đang mở cửa…</p>;

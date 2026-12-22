@@ -100,8 +100,20 @@ label>input,label>textarea{margin-top:var(--s2)}textarea{resize:vertical;line-he
 dialog{border:0;padding:0;background:var(--surface);color:var(--ink);border-radius:var(--r-l);max-width:min(calc(100vw - 32px),900px);max-height:calc(100dvh - 32px);opacity:0;transform:translateY(24px) scale(.96);transition:opacity .25s,transform .45s var(--ease),display .45s allow-discrete,overlay .45s allow-discrete}
 dialog[open]{opacity:1;transform:none}dialog::backdrop{background:#0000;transition:background .35s,display .45s allow-discrete,overlay .45s allow-discrete}dialog[open]::backdrop{background:#0009}
 @starting-style{dialog[open]{opacity:0;transform:translateY(24px) scale(.96)}dialog[open]::backdrop{background:#0000}}
-figure>img{display:block;max-width:100%;max-height:68dvh;margin:auto}figure>p{padding:var(--s7)}figcaption{display:grid;gap:var(--s3);padding:var(--s5)}figcaption .cap{font-size:1.25rem;font-weight:800}
 .ask{width:360px}.ask-in{display:grid;gap:var(--s3);padding:var(--s5)}.ask .actions{margin-top:var(--s3)}.ask .btn{flex:1}
+/* ---------- Xem ảnh toàn màn hình ---------- */
+.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#0c0c0ff2;color:#fff;overflow:hidden;transform:none!important}.viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+html:has(.viewer[open]){overflow:hidden}
+.viewer-bar,.viewer-info{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:var(--s4);padding:var(--s3) clamp(16px,3vw,28px)}
+.viewer-bar{padding-top:calc(var(--s3) + env(safe-area-inset-top));font-weight:700}.viewer-bar>div{display:flex;gap:var(--s2)}
+.viewer-info{padding-bottom:calc(var(--s4) + env(safe-area-inset-bottom))}.viewer-info p{color:#ffffffd0;overflow-wrap:anywhere}.viewer-info .cap{color:#fff;font-size:1.1875rem;font-weight:800;max-height:4.2em;overflow:auto}.viewer-info .err{color:#a0140d;margin-top:var(--s2)}
+.stage{position:relative;display:grid;place-items:center;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-in}.stage.zoomed{cursor:grab}.stage.zoomed:active{cursor:grabbing}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .4s var(--ease);will-change:transform}
+.glass{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#3a3a40cc;color:#fff;cursor:pointer;transition:background var(--fast),scale var(--mid) var(--ease)}.glass:active{scale:.92}.glass:focus-visible{outline-color:#fff}
+.glass svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.glass.wide{width:auto;padding:0 var(--s5);border-radius:99px;font-weight:700}
+.prev,.next-photo{position:absolute;z-index:1;top:50%;translate:0 -50%;left:clamp(8px,2vw,24px)}.next-photo{left:auto;right:clamp(8px,2vw,24px)}
+.viewer-info,.viewer-bar>span{transition:opacity .25s,visibility .25s}.viewer:has(.zoomed) :is(.viewer-info,.viewer-bar>span){opacity:0;visibility:hidden}
+@media(hover:hover){.glass:hover{background:#56565ecc}}
 /* ---------- Popup đăng ảnh ---------- */
 .upload{width:min(calc(100vw - 32px),600px)}.upload-in{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:clamp(20px,4vw,28px)}
 .upload-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s4)}.upload-head .round{flex:none;background:var(--soft);color:var(--ink)}
