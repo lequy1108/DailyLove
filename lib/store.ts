@@ -16,6 +16,10 @@ export interface Store {
   photos(): Promise<Photo[]>;
   addPhoto(me: Slot, full: Blob, thumb: Blob, p: NewPhoto): Promise<void>;
   deletePhoto(p: Photo): Promise<void>;
+  like(me: Slot, photo: string, on: boolean): Promise<void>;
+  comments(photo: string): Promise<Reply[]>;
+  comment(me: Slot, photo: string, body: string): Promise<void>;
+  deleteComment(id: string): Promise<void>;
   urls(p: Photo[], size: "full" | "thumb"): Promise<Record<string, string>>;
   confessions(): Promise<Confession[]>;
   confess(me: Slot, body: string, open_on: string | null): Promise<void>;
@@ -57,7 +61,8 @@ function supabaseStore(url: string, key: string): Store {
     async photos() {
       const all: Photo[] = [];
       for (let i = 0; ; i += 1000) {
-        const rows = must(await db.from("photos").select("*").order("id").range(i, i + 999)) as Photo[];
+        const rows = must(await db.from("photos").select("*,photo_likes(author),photo_comments(count)").order("id").range(i, i + 999))!
+          .map(({ photo_likes, photo_comments, ...p }) => ({ ...p, likes: photo_likes.map((l: { author: Slot }) => l.author), comments: photo_comments[0]?.count ?? 0 })) as Photo[];
         all.push(...rows);
         if (rows.length < 1000) return all.sort(newest);
       }
@@ -72,6 +77,13 @@ function supabaseStore(url: string, key: string): Store {
         must(await db.from("photos").insert({ ...ref, ...p }));
       } catch (e) { await db.storage.from("photos").remove(files); throw e; }
     },
+    async like(me, photo, on) {
+      if (on) must(await db.from("photo_likes").upsert({ photo_id: photo, author: me }, { ignoreDuplicates: true }));
+      else must(await db.from("photo_likes").delete().eq("photo_id", photo).eq("author", me));
+    },
+    async comments(photo) { return must(await db.from("photo_comments").select("id,author,body,created_at").eq("photo_id", photo).order("created_at")) as Reply[]; },
+    async comment(me, photo, body) { must(await db.from("photo_comments").insert({ photo_id: photo, author: me, body })); },
+    async deleteComment(id) { must(await db.from("photo_comments").delete().eq("id", id)); },
     async deletePhoto(p) {
       must(await db.storage.from("photos").remove([path(p, "full"), path(p, "thumb")]));
       must(await db.from("photos").delete().eq("id", p.id));
@@ -103,7 +115,7 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -135,8 +147,12 @@ function demoStore(): Store {
     token: async () => null, saveSub: async () => {}, removeSub: async () => {},
     getSettings: async () => ({ ...defaults, ...(await read()).settings }),
     saveSettings: (s) => edit((x) => { x.settings = s; }),
-    photos: async () => (await read()).photos.sort(newest),
-    addPhoto: (me, full, thumb, p) => edit((x) => { x.photos.push({ ...stamp(), author: me, ...p, full, thumb }); }),
+    photos: async () => { const x = await read(); return x.photos.map((p) => ({ ...p, likes: p.likes ?? [], comments: (x.comments ?? []).filter((c) => c.photo === p.id).length })).sort(newest); },
+    like: (me, photo, on) => edit((x) => { const p = x.photos.find((y) => y.id === photo); if (p) p.likes = [...(p.likes ?? []).filter((y) => y !== me), ...(on ? [me] : [])]; }),
+    comments: async (photo) => ((await read()).comments ?? []).filter((c) => c.photo === photo),
+    comment: (me, photo, body) => edit((x) => { (x.comments ??= []).push({ ...stamp(), author: me, photo, body }); }),
+    deleteComment: (id) => edit((x) => { x.comments = x.comments?.filter((c) => c.id !== id); }),
+    addPhoto: (me, full, thumb, p) => edit((x) => { x.photos.push({ ...stamp(), author: me, ...p, likes: [], comments: 0, full, thumb }); }),
     deletePhoto: (p) => edit((x) => { x.photos = x.photos.filter((y) => y.id !== p.id); }),
     urls: async (list, size) => {
       const ids = new Set(list.map((p) => p.id));

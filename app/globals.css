@@ -164,6 +164,19 @@ html:has(.viewer[open]){overflow:hidden}
 .prev,.next-photo{position:absolute;z-index:1;top:50%;translate:0 -50%;left:clamp(8px,2vw,24px)}.next-photo{left:auto;right:clamp(8px,2vw,24px)}
 .viewer-info,.viewer-bar>span{transition:opacity .25s,visibility .25s}.viewer:has(.zoomed) :is(.viewer-info,.viewer-bar>span){opacity:0;visibility:hidden}
 @media(hover:hover){.glass:hover{background:#56565ecc}}
+.hang-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--s2);margin-right:var(--s1)}.hang-count{display:flex;gap:var(--s2);margin-left:var(--s1);font-size:.875rem;font-weight:700;color:#3c3c43}.hang-count>span{display:flex;align-items:center;gap:3px}.hang-count svg{width:16px;height:16px}
+/* ---------- Tim và bình luận ---------- */
+.viewer-info{flex-wrap:wrap}.viewer-info>div:first-child{flex:1 1 220px;min-width:0}.viewer-do{display:flex;flex-wrap:wrap;gap:var(--s2)}.viewer-do .wide{display:flex;align-items:center;gap:var(--s2);min-width:48px;padding:0 var(--s3)}
+.like.on{background:#fff;color:#c21f35}.like.on svg{fill:currentColor;animation:like .55s var(--ease)}@keyframes like{0%{transform:scale(.4)}45%{transform:scale(1.45)}100%{transform:none}}
+@media(hover:hover){.like.on:hover{background:#ffe9ec}}
+.comments{position:absolute;z-index:3;inset:auto 0 0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:var(--s3);height:min(66dvh,560px);padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surface);color:var(--ink);box-shadow:0 -12px 40px #0006;animation:sheet .45s var(--ease)}
+@keyframes sheet{from{transform:translateY(100%)}}
+.comments>header{display:flex;justify-content:space-between;align-items:center}.comments h2:focus{outline:0}.comments .round{background:var(--soft);color:var(--ink)}
+.comments-list{align-content:start;overflow:auto;overscroll-behavior:contain;padding:0;border:0}.comments-list li .text{min-height:32px;margin:0;font-size:.875rem}.comments-list .mine .text{display:block;margin-left:auto}
+.comments form{display:flex;align-items:flex-end;gap:var(--s2)}.comments textarea{flex:1;field-sizing:content;max-height:140px;resize:none;border-radius:24px}
+@media(max-width:899px){.comments{position:relative;height:min(60dvh,520px)}.talking :is(.viewer-info,.prev,.next-photo){display:none}}
+@media(min-width:900px){.viewer.talking[open]{grid-template-columns:minmax(0,1fr) 400px}.comments{position:relative;inset:auto;grid-column:2;grid-row:1/4;height:auto;min-height:0;padding:var(--s5);border-radius:var(--r-l) 0 0 var(--r-l);animation-name:side}@keyframes side{from{transform:translateX(100%)}}
+.talking .next-photo{right:calc(400px + 24px)}}
 /* ---------- Popup đăng ảnh ---------- */
 .upload{width:min(calc(100vw - 32px),600px)}.upload-in{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:clamp(20px,4vw,28px)}
 .upload-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s4)}.upload-head .round{flex:none;background:var(--soft);color:var(--ink)}

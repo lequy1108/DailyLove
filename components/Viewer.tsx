@@ -1,21 +1,25 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { Comments } from "./Comments";
 import { ConfirmButton } from "./ConfirmButton";
 import { useApp } from "./Shell";
 import { store, errorText } from "@/lib/store";
 import { showDate } from "@/lib/dates";
+import { notify } from "@/lib/push";
 import { nameOf, type Photo } from "@/lib/types";
 
-export type Opened = { index: number; src: string; rect: DOMRect };
+const HEART = "M12 20.500C2 13.500 2.500 4.500 8 4.500c2 0 3.400 1.200 4 2.600.6-1.400 2-2.600 4-2.600 5.500 0 6 9-4 16Z", told = new Set<string>();
+export type Opened = { index: number; src: string; rect: DOMRect; talk?: boolean };
 const EASE = "cubic-bezier(.32,.72,0,1)", MAX = 5, still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 /** Xem ảnh toàn màn hình: bấm, lăn chuột hoặc chụm hai ngón để phóng to; vuốt hay phím mũi tên để sang ảnh khác. */
-export function Viewer({ photos, opened, onClose, onDeleted }: { photos: Photo[]; opened: Opened; onClose(): void; onDeleted?(): void }) {
+export function Viewer({ photos, opened, onClose, onChanged, onDeleted }: { photos: Photo[]; opened: Opened; onClose(): void; onChanged?(): void; onDeleted?(): void }) {
   const { me, settings } = useApp();
   const dlg = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null);
   const [i, setI] = useState(opened.index), [urls, setUrls] = useState<Record<string, string>>({}), [err, setErr] = useState("");
   const [v, setV] = useState({ s: 1, x: 0, y: 0 }), [drag, setDrag] = useState(false);
+  const [mine, setMine] = useState<Record<string, Partial<Pick<Photo, "likes" | "comments">>>>({}), [talk, setTalk] = useState(!!opened.talk);
   const p = photos[i], src = p && (urls[p.id] || (i === opened.index ? opened.src : ""));
   const fingers = useRef(new Map<number, { x: number; y: number }>()), g = useRef({ x: 0, y: 0, d: 0, v, moved: 0, pinched: false }), asked = useRef(new Set<string>());
 
@@ -95,13 +99,23 @@ export function Viewer({ photos, opened, onClose, onDeleted }: { photos: Photo[]
     if (dy > 110) return close();
     setV({ s: 1, x: 0, y: 0 });
   };
+  const likes = p ? mine[p.id]?.likes ?? p.likes : [], said = p ? mine[p.id]?.comments ?? p.comments : 0, liked = likes.includes(me);
+  const patch = (id: string, x: Partial<Pick<Photo, "likes" | "comments">>) => setMine((o) => ({ ...o, [id]: { ...o[id], ...x } }));
+  async function like() {
+    const id = p.id, before = likes; setErr("");
+    patch(id, { likes: liked ? likes.filter((x) => x !== me) : [...likes, me] });
+    try {
+      await store.like(me, id, !liked);
+      if (!liked && !told.has(id)) { told.add(id); notify("like", 1, id); } // mỗi ảnh chỉ báo một lần mỗi lượt mở app
+    } catch (x) { patch(id, { likes: before }); setErr(errorText(x)); }
+  }
   async function remove() {
     try { await store.deletePhoto(p); dlg.current?.close(); onDeleted?.(); } catch (x) { setErr(errorText(x)); }
   }
   if (!p) return null;
   return (
-    <dialog ref={dlg} className="viewer" aria-label="Xem ảnh" onClose={(e) => { if (e.target === dlg.current) onClose(); }} onCancel={(e) => { if (e.target === dlg.current) { e.preventDefault(); close(); } }}
-      onKeyDown={(e) => { if ((e.target as HTMLElement).closest(".ask")) return; if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); }}>
+    <dialog ref={dlg} className={talk ? "viewer talking" : "viewer"} aria-label="Xem ảnh" onClose={(e) => { if (e.target !== dlg.current) return; onClose(); if (Object.keys(mine).length) onChanged?.(); }} onCancel={(e) => { if (e.target === dlg.current) { e.preventDefault(); if (talk) setTalk(false); else close(); } }}
+      onKeyDown={(e) => { if ((e.target as HTMLElement).closest(".ask, textarea")) return; if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); }}>
       <div className="viewer-bar"><span aria-live="polite">{i + 1} / {photos.length}</span>
         <div><button type="button" className="glass" aria-label={v.s > 1 ? "Thu nhỏ" : "Phóng to"} onClick={toggle}><Icon d={`M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16 16l5 5M8 11h6${v.s > 1 ? "" : "M11 8v6"}`} /></button>
           <button type="button" className="glass" aria-label="Đóng" onClick={close}><Icon d="M6 6l12 12M18 6 6 18" /></button></div></div>
@@ -112,7 +126,11 @@ export function Viewer({ photos, opened, onClose, onDeleted }: { photos: Photo[]
       {i > 0 && <button type="button" className="glass prev" aria-label="Ảnh trước" onClick={() => go(-1)}><Icon d="m14 6-6 6 6 6" /></button>}
       {i < photos.length - 1 && <button type="button" className="glass next-photo" aria-label="Ảnh sau" onClick={() => go(1)}><Icon d="m10 6 6 6-6 6" /></button>}
       <div className="viewer-info"><div>{p.caption && <p className="cap">{p.caption}</p>}<p>{[showDate(p.taken_on), p.place, `${nameOf(settings, p.author)} đăng`].filter(Boolean).join(", ")}</p>{err && <p className="err" role="alert">{err}</p>}</div>
-        {onDeleted && p.author === me && <ConfirmButton className="glass wide" title="Xóa ảnh này?" text="Ảnh sẽ mất hẳn, không lấy lại được." action="Xóa ảnh" onConfirm={remove}>Xóa ảnh</ConfirmButton>}</div>
+        <div className="viewer-do">
+          <button type="button" className={liked ? "glass wide like on" : "glass wide like"} aria-pressed={liked} aria-label={`Thả tim, ${likes.length} tim`} onClick={like}><svg key={String(liked)} viewBox="0 0 24 24" aria-hidden="true"><path d={HEART} /></svg>{likes.length > 0 && <span>{likes.length === 2 ? "Cả hai" : nameOf(settings, likes[0])}</span>}</button>
+          <button type="button" className="glass wide" aria-expanded={talk} aria-label={`Bình luận, ${said} bình luận`} onClick={() => setTalk(!talk)}><Icon d="M12 20c-1.500 0-3-.3-4.300-.9L3 20l1.300-3.800A7.500 7.500 0 0 1 3 12c0-4.400 4-8 9-8s9 3.600 9 8-4 8-9 8Z" />{said > 0 && <span>{said}</span>}</button>
+          {onDeleted && p.author === me && <ConfirmButton className="glass wide" title="Xóa ảnh này?" text="Ảnh sẽ mất hẳn, không lấy lại được." action="Xóa ảnh" onConfirm={remove}>Xóa ảnh</ConfirmButton>}</div></div>
+      {talk && <Comments key={p.id} photo={p.id} onCount={(c) => { if (c !== said) patch(p.id, { comments: c }); }} onClose={() => setTalk(false)} />}
     </dialog>
   );
 }

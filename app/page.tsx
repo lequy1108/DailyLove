@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/Shell";
 import { HeroArt } from "@/components/SideDecor";
@@ -13,7 +13,8 @@ import { nameOf, type Confession, type Photo } from "@/lib/types";
 export default function Home() {
   const { settings: s, me, today, theme } = useApp();
   const [photos, setPhotos] = useState<Photo[]>([]), [conf, setConf] = useState<Confession[]>([]), [err, setErr] = useState("");
-  useEffect(() => { Promise.all([store.photos(), store.confessions()]).then(([p, c]) => { setPhotos(p); setConf(c); }).catch((e) => setErr(errorText(e))); }, []);
+  const load = useCallback(() => { Promise.all([store.photos(), store.confessions()]).then(([p, c]) => { setPhotos(p); setConf(c); }).catch((e) => setErr(errorText(e))); }, []);
+  useEffect(load, [load]);
   const days = s.startDate ? daysBetween(s.startDate, today) + 1 : 0 /* tính cả ngày đầu */;
   const waiting = conf.filter((c) => c.author !== me && c.status === "pending").length;
   const past = photos.filter((p) => p.taken_on.slice(5) === today.slice(5) && p.taken_on.slice(0, 4) < today.slice(0, 4));
@@ -35,10 +36,10 @@ export default function Home() {
       <PushInvite />
       {err && <p className="err" role="alert">{err}</p>}
       {waiting > 0 && <Link className="notice" href="/thu-toi"><span>{nameOf(s, me === "a" ? "b" : "a")} có {waiting} lời thú tội đang chờ bạn phán xử</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>}
-      {past.length > 0 && <section><h2>Ngày này năm xưa</h2><Hang photos={past.slice(0, 6)} /></section>}
+      {past.length > 0 && <section><h2>Ngày này năm xưa</h2><Hang photos={past.slice(0, 6)} onChanged={load} /></section>}
       <section>
         <div className="head"><h2>Ảnh mới nhất</h2>{photos.length > 0 && <Link className="more" href="/anh">Xem cả album ({photos.length})</Link>}</div>
-        {photos.length ? <Hang photos={photos.slice(0, 6)} album={photos} />
+        {photos.length ? <Hang photos={photos.slice(0, 6)} album={photos} onChanged={load} />
           : <div className="card blank"><p>Dây còn trống, chưa có tấm ảnh nào.</p><Link className="btn" href="/anh">Treo tấm ảnh đầu tiên</Link></div>}
       </section>
     </>

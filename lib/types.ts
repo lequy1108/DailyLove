@@ -4,7 +4,7 @@ export type Settings = {
   startDate: string; birthdayA: string; birthdayB: string; // YYYY-MM-DD hoặc rỗng
   punishments: string[];
 };
-export type Photo = { id: string; author: Slot; caption: string; place: string; taken_on: string; created_at: string };
+export type Photo = { id: string; author: Slot; caption: string; place: string; taken_on: string; created_at: string; likes: Slot[]; comments: number };
 export type Confession = {
   id: string; author: Slot; body: string; open_on: string | null;
   status: "pending" | "forgiven" | "punished"; punishment: string | null; created_at: string;
