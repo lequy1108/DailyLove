@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/Shell";
 import { Hang } from "@/components/Hang";
+import { GiftArea } from "@/components/Letter";
 import { PushInvite } from "@/components/PushCard";
 import { store, errorText } from "@/lib/store";
 import { daysBetween, showDate, upcoming } from "@/lib/dates";
@@ -17,6 +18,7 @@ export default function Home() {
   const past = photos.filter((p) => p.taken_on.slice(5) === today.slice(5) && p.taken_on.slice(0, 4) < today.slice(0, 4));
   return (
     <>
+      <GiftArea />
       <div className="home">
       <section className="hero">
         <h1>{s.nameA} và {s.nameB}</h1>

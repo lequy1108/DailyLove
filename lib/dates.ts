@@ -10,6 +10,8 @@ const str = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10);
 export const daysBetween = (a: string, b: string) => num(b) - num(a);
 export { num as toDay, str as fromDay };
 export const showDate = (d: string) => d.slice(0, 10).split("-").reverse().join("/");
+/** "20:00 ngày 24/12/2026" theo giờ Việt Nam */
+export const showTime = (iso: string) => { const t = new Date(Date.parse(iso) + 7 * 36e5).toISOString(); return `${t.slice(11, 16)} ngày ${showDate(t)}`; };
 
 function nextYearly(md: string, today: string) {
   const y = Number(today.slice(0, 4));

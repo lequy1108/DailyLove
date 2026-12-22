@@ -9,6 +9,7 @@ export type Confession = {
   id: string; author: Slot; body: string; open_on: string | null;
   status: "pending" | "forgiven" | "punished"; punishment: string | null; created_at: string;
 };
+export type Letter = { id: string; author: Slot; body: string; open_at: string; read_at: string | null; created_at: string };
 export type PushSub = { endpoint: string; slot: Slot; p256dh: string; auth: string };
 export const defaults: Settings = {
   siteName: "Góc của hai đứa", nameA: "Mình", nameB: "Người ấy", startDate: "", birthdayA: "", birthdayB: "",

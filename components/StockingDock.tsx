@@ -11,7 +11,7 @@ type Props = {
   festive?: boolean;
   label?: string;
 };
-const COLORS = ["#ff6056", "#ffdf69", "#61f9d7", "#ffa855"];
+const COLORS = ["#ff6056", "#ffdf69", "#61f9d7", "#ffa855", "#9ad0ff"];
 
 function Stocking({ color }: { color: string }) {
   return (
@@ -57,6 +57,7 @@ const I = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 24 24" wi
 export const destinations: Destination[] = [
   { href: "/", label: "Nhà", icon: <I><path d="M4 11 12 4l8 7v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM10 20v-5h4v5" /></I> },
   { href: "/anh", label: "Ảnh", icon: <I><rect x="3" y="4" width="18" height="16" rx="4" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m4 18 5-5 3 3 4-4 5 5" /></I> },
+  { href: "/thu", label: "Thư", icon: <I><rect x="3" y="5" width="18" height="14" rx="4" /><path d="m4.500 8 7.500 5.500L19.500 8" /></I> },
   { href: "/thu-toi", label: "Thú tội", icon: <I><path d="M12 20c-1.500 0-3-.3-4.300-.9L3 20l1.300-3.800A7.500 7.500 0 0 1 3 12c0-4.400 4-8 9-8s9 3.600 9 8-4 8-9 8Z" /><path d="M12 15.500c-4-2.500-3.500-5.500-1.700-5.500.9 0 1.500.6 1.700 1.200.2-.6.8-1.200 1.700-1.200 1.800 0 2.300 3-1.700 5.500Z" /></I> },
   { href: "/cai-dat", label: "Cài đặt", icon: <I><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></I> },
 ];

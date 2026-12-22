@@ -62,3 +62,8 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - Cần 3 biến `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` ở cả `.env.local` lẫn Vercel. Hai biến sau là **bí mật**.
 - Đổi `CRON_SECRET` thì phải cập nhật bản băm SHA-256 của nó trong bảng `private.app_secrets`. Đổi khóa VAPID thì mỗi máy phải tắt rồi bật lại thông báo.
 - Lời nhắc buổi sáng: `lib/reminders.ts`, Vercel gọi `/api/ping` mỗi ngày lúc 9 giờ (có thể trễ trong vòng một giờ).
+
+## Thư hẹn ngày mở
+
+- Chạy `supabase/thu.sql` rồi `supabase/thu-hen-gio.sql` (project DailyLove đã chạy rồi).
+- Tới giờ, Supabase tự gọi `/api/thu-den` để báo người nhận. Đổi tên miền web thì sửa địa chỉ trong hàm `private.send_due_letters`.

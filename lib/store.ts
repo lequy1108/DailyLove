@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { defaults, type Confession, type Photo, type PushSub, type Settings, type Slot } from "./types";
+import { defaults, type Confession, type Letter, type Photo, type PushSub, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
 
 type NewPhoto = Pick<Photo, "caption" | "place" | "taken_on">;
@@ -20,6 +20,11 @@ export interface Store {
   confessions(): Promise<Confession[]>;
   confess(me: Slot, body: string, open_on: string | null): Promise<void>;
   judge(id: string, status: "forgiven" | "punished", punishment: string | null): Promise<void>;
+  letters(): Promise<Letter[]>;
+  saveLetter(me: Slot, l: { id?: string; body: string; open_at: string }): Promise<void>;
+  deleteLetter(id: string): Promise<void>;
+  /** true nếu đây là lần đọc đầu tiên */
+  readLetter(id: string): Promise<boolean>;
 }
 
 const newest = (a: Photo, b: Photo) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at);
@@ -80,11 +85,18 @@ function supabaseStore(url: string, key: string): Store {
       const rows = must(await db.from("confessions").update({ status, punishment }).eq("id", id).select("id"))!;
       if (!rows.length) throw new Error("Lời này đã được phán xử rồi.");
     },
+    async letters() { return must(await db.from("letters").select("id,author,body,open_at,read_at,created_at").order("open_at", { ascending: false })) as Letter[]; },
+    async saveLetter(me, { id, body, open_at }) {
+      const rows = must(id ? await db.from("letters").update({ body, open_at }).eq("id", id).select("id") : await db.from("letters").insert({ author: me, body, open_at }).select("id"))!;
+      if (!rows.length) throw new Error("Thư đã tới giờ mở nên không sửa được nữa.");
+    },
+    async deleteLetter(id) { if (!must(await db.from("letters").delete().eq("id", id).select("id"))!.length) throw new Error("Thư đã tới giờ mở nên không bỏ được nữa."); },
+    async readLetter(id) { return !!must(await db.rpc("read_letter", { letter: id })); },
   };
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -129,6 +141,10 @@ function demoStore(): Store {
     },
     confess: (me, body, open_on) => edit((x) => { x.confessions.push({ ...stamp(), author: me, body, open_on, status: "pending", punishment: null }); }),
     judge: (id, status, punishment) => edit((x) => { const c = x.confessions.find((y) => y.id === id); if (c) Object.assign(c, { status, punishment }); }),
+    letters: async () => { const x = await read(); return (x.letters ?? []).filter((l) => l.author === x.me || Date.parse(l.open_at) <= Date.now()).sort((a, b) => Date.parse(b.open_at) - Date.parse(a.open_at)); },
+    saveLetter: (me, { id, body, open_at }) => edit((x) => { const l = (x.letters ??= []).find((y) => y.id === id); if (l) Object.assign(l, { body, open_at }); else x.letters.push({ ...stamp(), author: me, body, open_at, read_at: null }); }),
+    deleteLetter: (id) => edit((x) => { x.letters = x.letters?.filter((y) => y.id !== id); }),
+    readLetter: async (id) => { await edit((x) => { const l = x.letters?.find((y) => y.id === id); if (l) l.read_at ??= new Date().toISOString(); }); return false; },
   };
 }
 
