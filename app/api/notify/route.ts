@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     confession: { title: name, body: "Có điều muốn thú tội với bạn. Vào phán xử nào.", url: "/thu-toi", tag: "thu-toi" },
     judge: { title: name, body: "Đã phán xử lời thú tội của bạn. Vào xem kết quả.", url: "/thu-toi", tag: "phan-xu" },
     read: { title: name, body: "Vừa mở quà và đọc thư của bạn.", url: "/thu", tag: "doc-thu" },
+    reply: { title: name, body: "Vừa nhắn lại dưới một lá thư.", url: "/thu", tag: "nhan-lai" },
     test: { title: "Daily Love", body: "Thông báo đã chạy rồi nhé.", url: "/cai-dat", tag: "thu" },
   };
   const note = type && Object.hasOwn(notes, type) ? notes[type] : null;

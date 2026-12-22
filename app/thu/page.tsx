@@ -10,6 +10,7 @@ import { showDate, showTime, upcoming } from "@/lib/dates";
 import { nameOf, type Letter } from "@/lib/types";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => { const v = String(h).padStart(2, "0"); return { value: v, label: `${v}:00` }; });
+const said = (l: Letter) => (l.replies ? `, ${l.replies} lời nhắn` : "");
 const vn = (iso: string) => new Date(Date.parse(iso) + 7 * 36e5).toISOString();
 
 export default function Letters() {
@@ -17,7 +18,7 @@ export default function Letters() {
   const days = upcoming(settings, today).filter((u) => u.who !== me).slice(0, 4);
   const [list, setList] = useState<Letter[] | null>(null), [err, setErr] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const [id, setId] = useState<string>(), [body, setBody] = useState(""), [day, setDay] = useState(days[0]?.date ?? today), [hour, setHour] = useState("20");
-  const [show, setShow] = useState<{ letter: Pick<Letter, "author" | "body" | "open_at"> & { id?: string }; preview?: boolean; quick?: boolean } | null>(null);
+  const [show, setShow] = useState<{ letter: Pick<Letter, "author" | "body" | "open_at"> & Partial<Letter>; preview?: boolean; quick?: boolean } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const load = useCallback(() => store.letters().then(setList).catch((e) => setErr(errorText(e))), []);
   useEffect(() => { load(); }, [load]);
@@ -41,12 +42,12 @@ export default function Letters() {
       </form>
       {err && <p className="err" role="alert">{err}</p>}
       {got.length > 0 && <section><h2>Thư {other} gửi bạn</h2><ul className="mails">{got.map((l) => (
-        <li key={l.id}><div><b>{l.read_at ? l.body.slice(0, 70) : "Một hộp quà chưa mở"}</b><small>{showTime(l.open_at)}</small></div><button type="button" className="btn soft" onClick={() => setShow({ letter: l, quick: !!l.read_at })}>{l.read_at ? "Đọc lại" : "Mở quà"}</button></li>))}</ul></section>}
+        <li key={l.id}><div><b>{l.read_at ? l.body.slice(0, 70) : "Một hộp quà chưa mở"}</b><small>{showTime(l.open_at)}{said(l)}</small></div><button type="button" className="btn soft" onClick={() => setShow({ letter: l, quick: !!l.read_at })}>{l.read_at ? "Đọc lại" : "Mở quà"}</button></li>))}</ul></section>}
       {sent.length > 0 && <section><h2>Thư bạn đã viết</h2><ul className="mails">{sent.map((l) => {
         const sealed = Date.parse(l.open_at) > Date.now();
-        return <li key={l.id}><div><b>{l.body.slice(0, 70)}</b><small>{sealed ? `Đang gói, mở lúc ${showTime(l.open_at)}` : l.read_at ? `${other} đã đọc lúc ${showTime(l.read_at)}` : `Đã tới giờ, chờ ${other} mở`}</small></div>
+        return <li key={l.id}><div><b>{l.body.slice(0, 70)}</b><small>{sealed ? `Đang gói, mở lúc ${showTime(l.open_at)}` : l.read_at ? `${other} đã đọc lúc ${showTime(l.read_at)}${said(l)}` : `Đã tới giờ, chờ ${other} mở`}</small></div>
           <div className="actions">{sealed ? <><button type="button" className="btn soft" onClick={() => edit(l)}>Sửa</button><ConfirmButton title="Bỏ lá thư này?" text={`${other} chưa biết gì về thư. Bỏ rồi thì không lấy lại được.`} action="Bỏ thư" onConfirm={() => run(async () => { await store.deleteLetter(l.id); if (id === l.id) clear(); return "Đã bỏ thư."; })}>Bỏ</ConfirmButton></>
-            : <button type="button" className="btn soft" onClick={() => setShow({ letter: l, preview: true, quick: true })}>Đọc lại</button>}</div></li>;
+            : <button type="button" className="btn soft" onClick={() => setShow({ letter: l, quick: true })}>Đọc lại</button>}</div></li>;
       })}</ul></section>}
       {show && <LetterDialog {...show} onClose={() => { setShow(null); load(); }} />}
     </>

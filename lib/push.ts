@@ -36,7 +36,7 @@ export async function disablePush() {
 export async function syncPush(me: Slot) { try { if ((await pushState()) === "on") await save(me, (await current())!); } catch {} }
 
 /** Báo cho người kia. Lỗi thông báo không được làm hỏng việc chính. */
-export async function notify(type: "photo" | "confession" | "judge" | "read" | "test", n = 1) {
+export async function notify(type: "photo" | "confession" | "judge" | "read" | "reply" | "test", n = 1) {
   try {
     const token = await store.token(); if (!token) return 0;
     const r = await fetch("/api/notify", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ type, n }) });
