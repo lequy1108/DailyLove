@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/Shell";
+import { HeroArt } from "@/components/SideDecor";
 import { Hang } from "@/components/Hang";
 import { GiftArea } from "@/components/Letter";
 import { PushInvite } from "@/components/PushCard";
@@ -10,7 +11,7 @@ import { daysBetween, showDate, upcoming } from "@/lib/dates";
 import { nameOf, type Confession, type Photo } from "@/lib/types";
 
 export default function Home() {
-  const { settings: s, me, today } = useApp();
+  const { settings: s, me, today, theme } = useApp();
   const [photos, setPhotos] = useState<Photo[]>([]), [conf, setConf] = useState<Confession[]>([]), [err, setErr] = useState("");
   useEffect(() => { Promise.all([store.photos(), store.confessions()]).then(([p, c]) => { setPhotos(p); setConf(c); }).catch((e) => setErr(errorText(e))); }, []);
   const days = s.startDate ? daysBetween(s.startDate, today) + 1 : 0 /* tính cả ngày đầu */;
@@ -20,10 +21,11 @@ export default function Home() {
     <>
       <GiftArea />
       <div className="home">
-      <section className="hero">
+      <section className={days > 999 ? "hero long" : "hero"}>
         <h1>{s.nameA} và {s.nameB}</h1>
         {days > 0 ? <p className="count"><strong>{days.toLocaleString("vi-VN")}</strong><span>ngày bên nhau, từ {showDate(s.startDate)}</span></p>
           : <p><Link className="btn" href="/cai-dat">Điền ngày bắt đầu yêu</Link></p>}
+        <HeroArt theme={theme} />
       </section>
       <section className="soon">
         <h2>Sắp tới</h2>

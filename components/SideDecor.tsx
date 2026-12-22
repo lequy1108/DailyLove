@@ -10,7 +10,7 @@ const HEART = "M0 30C-44 2-34-32-13-32-4-32 0-24 0-19 0-24 4-32 13-32 34-32 44 2
 const Heart = ({ c, r = 0, ...p }: At & { c: string; r?: number }) => <g transform={at(p)}><g className="d-float" style={delay(p.x % 7)}><path d={HEART} fill={c} transform={`rotate(${r})`} /></g></g>;
 const Star = ({ c, ...p }: At & { c: string }) => <g transform={at(p)}><path className="d-blink" style={delay(p.x % 5)} d="M0-14 3-3 14 0 3 3 0 14-3 3-14 0-3-3Z" fill={c} /></g>;
 const Balloon = ({ c, heart, ...p }: At & { c: string; heart?: boolean }) => (
-  <g transform={at(p)}><g className="d-float" style={delay((p.x * 3 + p.y) % 7)}>
+  <g className="balloon" transform={at(p)}><g className="d-float" style={delay((p.x * 3 + p.y) % 7)}>
     <path d="M0 40q-14 40 2 78t-4 84" fill="none" stroke="var(--line)" strokeWidth="2" />
     {heart ? <path d={HEART} fill={c} transform="scale(1.35)" /> : <><path d="M-5 47 0 39l5 8Z" fill={c} /><ellipse rx="32" ry="40" fill={c} /></>}
     <path d="M-19-12q2-14 13-18" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".6" />
@@ -82,15 +82,20 @@ const L: Record<Theme, ReactNode> = {
   </>,
 };
 
-const R: Record<Theme, ReactNode> = {
-  noel: <>
-    <path d="M0 640q40-46 140-58t180 18v40H0Z" fill="#fff" />
+/** Người tuyết và hai cây thông, tách riêng khỏi nền tuyết để dùng lại ở trang chủ */
+const SnowPals = <>
     <Pine x={262} y={590} s={0.75} c="#2d7f63" /><Pine x={44} y={616} s={0.5} c="#1f6b52" />
     <circle cx="156" cy="548" r="66" fill="#fff" stroke="#d5e6ee" strokeWidth="4" /><circle cx="156" cy="444" r="48" fill="#fff" stroke="#d5e6ee" strokeWidth="4" />
     <path d="M112 520 56 470m16 14-22 4M200 520l54-46m-14 12 20 8" stroke="#7a5238" strokeWidth="7" strokeLinecap="round" fill="none" />
     <path d="M112 398h88v12q0 6-6 6h-76q-6 0-6-6ZM126 340h60v60h-60Z" fill="#152720" /><path d="M126 382h60v16h-60Z" fill="#ff6056" />
     <circle cx="140" cy="438" r="5" fill="#152720" /><circle cx="172" cy="438" r="5" fill="#152720" /><path d="m156 448-34 10 34 4Z" fill="#ffa855" /><path d="M144 470q14 10 28-2" stroke="#152720" strokeWidth="4" strokeLinecap="round" fill="none" />
     <path d="M110 478q46 26 92 0l4 18q-14 8-30 10l6 44h-26l-4-42q-24 0-46-12Z" fill="#ff6056" /><circle cx="156" cy="546" r="6" fill="#152720" /><circle cx="156" cy="574" r="6" fill="#152720" />
+</>;
+
+const R: Record<Theme, ReactNode> = {
+  noel: <>
+    <path d="M0 640q40-46 140-58t180 18v40H0Z" fill="#fff" />
+    {SnowPals}
   </>,
   nammoi: <>
     <Burst x={206} y={120} s={1.1} c="#6fe0d2" /><Burst x={92} y={220} s={1.35} c="#ff7a59" /><Burst x={246} y={336} s={0.8} c="#ffd34e" />
@@ -136,5 +141,22 @@ export function SideDecor({ theme }: { theme: Theme }) {
       <svg viewBox="0 0 320 640" preserveAspectRatio="xMinYMax meet">{L[theme]}</svg>
       <svg viewBox="0 0 320 640" preserveAspectRatio="xMaxYMax meet">{R[theme]}</svg>
     </div>
+  );
+}
+
+/* Khung cắt gọn từ cảnh bên phải, đặt cạnh số ngày trên điện thoại */
+const CROP: Record<Theme, string> = {
+  noel: "0 326 350 320", nammoi: "20 34 280 370", tet: "14 232 292 414", valentine: "20 384 280 262", hoa: "0 190 320 456",
+  sinhnhat: "8 358 304 288", kyniem: "14 384 292 262", thuong: "10 336 310 308",
+};
+const GROUND: Partial<Record<Theme, string>> = { noel: "#fff", hoa: "#a9cf9c" };
+export function HeroArt({ theme }: { theme: Theme }) {
+  const ground = GROUND[theme];
+  return (
+    <svg className="hero-art" viewBox={CROP[theme]} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      {theme === "noel" && <ellipse cx="174" cy="618" rx="174" ry="26" fill={ground} />}
+      {theme === "noel" ? SnowPals : R[theme]}
+      {theme === "hoa" && <ellipse cx="160" cy="632" rx="158" ry="14" fill={ground} />}
+    </svg>
   );
 }
