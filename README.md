@@ -55,3 +55,10 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 
 - Ảnh được thu nhỏ còn tối đa 1600px trước khi tải lên. Hãy giữ ảnh gốc ở nơi khác.
 - Người quản lý Supabase xem được toàn bộ dữ liệu, kể cả lời thú tội đang hẹn ngày.
+
+## Thông báo về điện thoại
+
+- Chạy `supabase/thong-bao.sql` trong SQL Editor (project DailyLove đã chạy rồi).
+- Cần 3 biến `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` ở cả `.env.local` lẫn Vercel. Hai biến sau là **bí mật**.
+- Đổi `CRON_SECRET` thì phải cập nhật bản băm SHA-256 của nó trong bảng `private.app_secrets`. Đổi khóa VAPID thì mỗi máy phải tắt rồi bật lại thông báo.
+- Lời nhắc buổi sáng: `lib/reminders.ts`, Vercel gọi `/api/ping` mỗi ngày lúc 9 giờ (có thể trễ trong vòng một giờ).

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/Shell";
 import { Hang } from "@/components/Hang";
+import { PushInvite } from "@/components/PushCard";
 import { store, errorText } from "@/lib/store";
 import { daysBetween, showDate, upcoming } from "@/lib/dates";
 import { nameOf, type Confession, type Photo } from "@/lib/types";
@@ -27,6 +28,7 @@ export default function Home() {
         <ul className="next">{upcoming(s, today).slice(0, 4).map((u) => <li key={u.label}><span>{u.label}<small>{showDate(u.date)}</small></span><b>{u.left === 0 ? "Hôm nay" : `${u.left} ngày`}</b></li>)}</ul>
       </section>
       </div>
+      <PushInvite />
       {err && <p className="err" role="alert">{err}</p>}
       {waiting > 0 && <Link className="notice" href="/thu-toi"><span>{nameOf(s, me === "a" ? "b" : "a")} có {waiting} lời thú tội đang chờ bạn phán xử</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>}
       {past.length > 0 && <section><h2>Ngày này năm xưa</h2><Hang photos={past.slice(0, 6)} /></section>}

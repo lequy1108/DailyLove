@@ -5,6 +5,7 @@ import { Wheel } from "@/components/Wheel";
 import { DateField } from "@/components/DateField";
 import { store, errorText } from "@/lib/store";
 import { showDate } from "@/lib/dates";
+import { notify } from "@/lib/push";
 import { defaults, nameOf, type Confession } from "@/lib/types";
 
 export default function Confessions() {
@@ -19,8 +20,8 @@ export default function Confessions() {
     <>
       <h1>Góc thú tội</h1>
       <form key={round} className="card stack" onSubmit={(e) => {
-        e.preventDefault(); const f = new FormData(e.currentTarget), body = String(f.get("body")).trim();
-        if (body) run(async () => { await store.confess(me, body, String(f.get("open")) || null); setRound((n) => n + 1); });
+        e.preventDefault(); const f = new FormData(e.currentTarget), open = String(f.get("open")) || null, body = String(f.get("body")).trim();
+        if (body) run(async () => { await store.confess(me, body, open); if (!open || open <= today) notify("confession"); /* hẹn ngày thì giữ bí mật */ setRound((n) => n + 1); });
       }}>
         <label>Hôm nay bạn muốn thú nhận gì với {other}?<textarea name="body" rows={4} maxLength={3000} required placeholder="Hộp bánh trong tủ lạnh là do mình…" /></label>
         <DateField label="Hẹn ngày mở (không bắt buộc)" name="open" min={today} hint={`${other} sẽ không thấy gì cho tới ngày đó.`} />
@@ -37,8 +38,8 @@ export default function Confessions() {
             {c.status === "forgiven" && <p className="stamp">Đã tha thứ</p>}
             {c.status === "punished" && <p className="stamp bad">Phạt: {c.punishment}</p>}
             {c.status === "pending" && (mine ? <p className="who">{sealed ? `Đang niêm phong tới ${showDate(c.open_on!)}` : `Đang chờ ${other} phán xử`}</p>
-              : wheel === c.id ? <Wheel items={punish} onDone={(x) => run(async () => { await store.judge(c.id, "punished", x); setWheel(""); })} />
-              : <div className="actions"><button className="btn" disabled={busy} onClick={() => run(() => store.judge(c.id, "forgiven", null))}>Tha thứ</button><button className="btn soft" disabled={busy} onClick={() => setWheel(c.id)}>Phạt</button></div>)}
+              : wheel === c.id ? <Wheel items={punish} onDone={(x) => run(async () => { await store.judge(c.id, "punished", x); notify("judge"); setWheel(""); })} />
+              : <div className="actions"><button className="btn" disabled={busy} onClick={() => run(async () => { await store.judge(c.id, "forgiven", null); notify("judge"); })}>Tha thứ</button><button className="btn soft" disabled={busy} onClick={() => setWheel(c.id)}>Phạt</button></div>)}
           </li>);
       })}</ul>
     </>

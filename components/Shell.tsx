@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { store, errorText } from "@/lib/store";
+import { disablePush, syncPush } from "@/lib/push";
 import { themeFor, todayVN, type Theme } from "@/lib/dates";
 import type { Settings, Slot } from "@/lib/types";
 import type { AppIcon } from "@/lib/icons";
@@ -28,6 +29,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
       const slot = await store.me();
       if (slot) setSettings(await store.getSettings());
       setMe(slot);
+      if (slot) syncPush(slot);
     } catch (e) { setError(errorText(e)); }
     setReady(true);
   }, []);
@@ -46,7 +48,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
   useEffect(() => { window.scrollTo(0, 0); }, [path]); // để luôn thấy dây trang trí khi đổi trang
 
   if (!ready || !today) return <p className="wait">Đang mở cửa…</p>;
-  const signOut = async () => { await store.signOut(); setMe(null); setSettings(null); setPreview(""); };
+  const signOut = async () => { await disablePush().catch(() => {}); await store.signOut(); setMe(null); setSettings(null); setPreview(""); };
 
   return (
     <>

@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { defaults, type Confession, type Photo, type Settings, type Slot } from "./types";
+import { defaults, type Confession, type Photo, type PushSub, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
 
 type NewPhoto = Pick<Photo, "caption" | "place" | "taken_on">;
@@ -8,6 +8,9 @@ export interface Store {
   me(): Promise<Slot | null>;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
+  token(): Promise<string | null>;
+  saveSub(s: PushSub): Promise<void>;
+  removeSub(endpoint: string): Promise<void>;
   getSettings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;
   photos(): Promise<Photo[]>;
@@ -39,6 +42,9 @@ function supabaseStore(url: string, key: string): Store {
       if (error) throw new Error(error.code === "invalid_credentials" ? "Email hoặc mật khẩu chưa đúng." : error.message);
     },
     async signOut() { await db.auth.signOut(); },
+    async token() { return (await db.auth.getSession()).data.session?.access_token ?? null; },
+    async saveSub(s) { must(await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint)); must(await db.from("push_subscriptions").insert(s)); },
+    async removeSub(endpoint) { must(await db.from("push_subscriptions").delete().eq("endpoint", endpoint)); },
     async getSettings() { return { ...defaults, ...(must(await db.from("settings").select("data").single())!.data as object) }; },
     async saveSettings(s) { must(await db.from("settings").update({ data: s }).eq("id", 1)); },
     async photos() {
@@ -107,6 +113,7 @@ function demoStore(): Store {
     me: async () => (await read()).me,
     signIn: (slot) => edit((x) => { x.me = slot as Slot; }),
     signOut: () => edit((x) => { x.me = null; }),
+    token: async () => null, saveSub: async () => {}, removeSub: async () => {},
     getSettings: async () => ({ ...defaults, ...(await read()).settings }),
     saveSettings: (s) => edit((x) => { x.settings = s; }),
     photos: async () => (await read()).photos.sort(newest),

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { DateField } from "./DateField";
 import { store, errorText } from "@/lib/store";
 import { compress } from "@/lib/image";
+import { notify } from "@/lib/push";
 import type { Slot } from "@/lib/types";
 
 type Item = { id: string; file: File; url: string };
@@ -43,17 +44,18 @@ export function UploadDialog({ me, today, onDone }: { me: Slot; today: string; o
     e.preventDefault(); if (busy || !items.length) return;
     const form = e.currentTarget, f = new FormData(form), total = items.length;
     const meta = { caption: String(f.get("caption")).trim(), place: String(f.get("place")).trim(), taken_on: day };
-    setErr("");
+    setErr(""); let done = 0;
     try {
       for (let i = 0; i < total; i++) {
         setProgress([i, total]);
         const x = itemsRef.current[0], { full, thumb } = await compress(x.file);
         await store.addPhoto(me, full, thumb, meta);
-        drop1(x);
+        drop1(x); done++;
       }
       form.reset(); dlg.current?.close();
     } catch (x) { setErr(errorText(x)); }
     setProgress(null); onDone();
+    if (done) notify("photo", done);
   }
   const cancel = () => { items.forEach((x) => URL.revokeObjectURL(x.url)); save([]); setErr(""); dlg.current?.close(); };
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useApp } from "@/components/Shell";
 import { IconPicker } from "@/components/IconPicker";
+import { PushCard } from "@/components/PushCard";
 import { Select } from "@/components/Select";
 import { DateField } from "@/components/DateField";
 import { store, errorText } from "@/lib/store";
@@ -29,6 +30,7 @@ export default function SettingsPage() {
           options={[{ value: "", label: "Tự động theo ngày" }, ...Object.entries(themes).map(([value, label]) => ({ value, label, swatch: value }))]} />
         <IconPicker />
       </section>
+      <PushCard />
       <form onSubmit={save}>
         <section className="card stack">
           <h2>Hai đứa mình</h2>

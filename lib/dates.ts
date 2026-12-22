@@ -1,4 +1,4 @@
-import type { Settings } from "./types";
+import type { Settings, Slot } from "./types";
 
 // Mùng 1 Tết theo giờ Việt Nam
 const TET = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-02", "2031-01-23",
@@ -17,24 +17,24 @@ function nextYearly(md: string, today: string) {
   return d >= today ? d : str(num(`${y + 1}-${md}`));
 }
 
-export type Upcoming = { label: string; date: string; left: number };
+export type Upcoming = { label: string; date: string; left: number; personal: boolean; who?: Slot };
 export function upcoming(s: Settings, today: string): Upcoming[] {
-  const list: [string, string | undefined][] = [
+  const list: [string, string | undefined, boolean?, Slot?][] = [
     ["Noel", nextYearly("12-24", today)], ["Năm mới", nextYearly("01-01", today)],
     ["Tết", TET.find((d) => d >= today)], ["Valentine", nextYearly("02-14", today)],
     ["Quốc tế Phụ nữ 8/3", nextYearly("03-08", today)], ["Phụ nữ Việt Nam 20/10", nextYearly("10-20", today)],
   ];
-  if (s.birthdayA) list.push([`Sinh nhật ${s.nameA}`, nextYearly(s.birthdayA.slice(5), today)]);
-  if (s.birthdayB) list.push([`Sinh nhật ${s.nameB}`, nextYearly(s.birthdayB.slice(5), today)]);
+  if (s.birthdayA) list.push([`Sinh nhật ${s.nameA}`, nextYearly(s.birthdayA.slice(5), today), true, "a"]);
+  if (s.birthdayB) list.push([`Sinh nhật ${s.nameB}`, nextYearly(s.birthdayB.slice(5), today), true, "b"]);
   if (s.startDate && s.startDate <= today) {
     const anniv = nextYearly(s.startDate.slice(5), today);
     const years = Number(anniv.slice(0, 4)) - Number(s.startDate.slice(0, 4));
-    if (years > 0) list.push([`Kỷ niệm ${years} năm`, anniv]);
+    if (years > 0) list.push([`Kỷ niệm ${years} năm`, anniv, true]);
     const hundred = Math.ceil((daysBetween(s.startDate, today) + 1) / 100) * 100;
-    list.push([`Tròn ${hundred.toLocaleString("vi-VN")} ngày`, str(num(s.startDate) + hundred - 1)]);
+    list.push([`Tròn ${hundred.toLocaleString("vi-VN")} ngày`, str(num(s.startDate) + hundred - 1), true]);
   }
-  return list.filter((x): x is [string, string] => !!x[1])
-    .map(([label, date]) => ({ label, date, left: daysBetween(today, date) }))
+  return list.filter((x): x is [string, string, boolean?, Slot?] => !!x[1])
+    .map(([label, date, personal = false, who]) => ({ label, date, left: daysBetween(today, date), personal, who }))
     .sort((a, b) => a.left - b.left);
 }
 
