@@ -17,8 +17,8 @@ export function usePopover<P extends HTMLElement>(size: (trigger: DOMRect) => { 
   }, []);
   useEffect(() => {
     if (!open) return;
-    addEventListener("scroll", place, { passive: true }); addEventListener("resize", place);
-    return () => { removeEventListener("scroll", place); removeEventListener("resize", place); };
+    addEventListener("scroll", place, { passive: true, capture: true }); addEventListener("resize", place);
+    return () => { removeEventListener("scroll", place, true); removeEventListener("resize", place); };
   }, [open, place]);
   return { trigger, pop, open, setOpen, place, close: () => pop.current?.hidePopover() };
 }

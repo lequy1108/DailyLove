@@ -2,42 +2,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/Shell";
 import { Hang } from "@/components/Hang";
-import { DateField } from "@/components/DateField";
+import { UploadDialog } from "@/components/UploadDialog";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { store, errorText } from "@/lib/store";
-import { compress } from "@/lib/image";
 import { showDate } from "@/lib/dates";
 import { nameOf, type Photo } from "@/lib/types";
-
-const fileDay = (f: File) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(f.lastModified);
 
 export default function Album() {
   const { me, settings, today } = useApp();
   const [photos, setPhotos] = useState<Photo[] | null>(null), [show, setShow] = useState(48);
-  const [files, setFiles] = useState<File[]>([]), [day, setDay] = useState(today);
-  const [busy, setBusy] = useState(""), [err, setErr] = useState("");
+  const [err, setErr] = useState("");
   const [open, setOpen] = useState<Photo | null>(null), [full, setFull] = useState("");
-  const dlg = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null);
+  const dlg = useRef<HTMLDialogElement>(null);
   const load = useCallback(() => store.photos().then(setPhotos).catch((e) => setErr(errorText(e))), []);
   useEffect(() => { load(); }, [load]);
 
-  const reset = () => { setFiles([]); if (input.current) input.current.value = ""; };
-  async function upload(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setErr("");
-    const f = new FormData(e.currentTarget);
-    const meta = { caption: String(f.get("caption")).trim(), place: String(f.get("place")).trim(), taken_on: day };
-    const left = [...files];
-    try {
-      while (left.length) {
-        setBusy(`Đang treo ${files.length - left.length + 1}/${files.length}…`);
-        const { full, thumb } = await compress(left[0]);
-        await store.addPhoto(me, full, thumb, meta);
-        left.shift();
-      }
-      reset();
-    } catch (x) { setErr(errorText(x)); setFiles(left); }
-    setBusy(""); load();
-  }
   async function view(p: Photo) {
     setOpen(p); setFull(""); dlg.current?.showModal();
     try { setFull((await store.urls([p], "full"))[p.id]); } catch (x) { setErr(errorText(x)); }
@@ -53,17 +32,9 @@ export default function Album() {
   return (
     <>
       <div className="head"><h1>Ảnh của hai đứa</h1>
-        <label className="btn pick">Chọn ảnh<input ref={input} type="file" accept="image/*" multiple disabled={!!busy} onChange={(e) => { const l = [...(e.target.files ?? [])]; setFiles(l); if (l[0]) setDay(fileDay(l[0])); }} /></label></div>
-      {files.length > 0 && (
-        <form className="card stack" onSubmit={upload}>
-          <h2>{files.length} ảnh sắp được treo</h2>
-          <label>Chú thích<input name="caption" maxLength={500} placeholder="Hôm đó mưa to mà vẫn đi" /></label>
-          <div className="row"><DateField label="Ngày chụp" required max={today} value={day} onChange={setDay} />
-            <label>Ở đâu<input name="place" maxLength={120} placeholder="Đà Lạt" /></label></div>
-          <div className="actions"><button className="btn" disabled={!!busy}>{busy || "Treo ảnh"}</button><button type="button" className="btn soft" disabled={!!busy} onClick={reset}>Thôi</button></div>
-        </form>)}
+        <UploadDialog me={me} today={today} onDone={load} /></div>
       {err && <p className="err" role="alert">{err}</p>}
-      {photos?.length === 0 && !files.length && <div className="card blank"><p>Chưa có tấm nào. Chọn vài ảnh hai đứa thích nhất để treo lên trước nhé.</p></div>}
+      {photos?.length === 0 && <div className="card blank"><p>Chưa có tấm nào. Kéo vài ảnh hai đứa thích nhất vào trang này để treo lên trước nhé.</p></div>}
       {[...months].map(([m, list]) => <section key={m}><h2>Tháng {Number(m.slice(5))}, {m.slice(0, 4)}</h2><Hang photos={list} onOpen={view} /></section>)}
       {photos && photos.length > show && <button className="btn soft" onClick={() => setShow(show + 48)}>Xem thêm</button>}
       <dialog ref={dlg} onClose={() => setOpen(null)} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }} aria-label="Xem ảnh">
