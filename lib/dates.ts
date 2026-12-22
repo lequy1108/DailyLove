@@ -30,8 +30,8 @@ export function upcoming(s: Settings, today: string): Upcoming[] {
     const anniv = nextYearly(s.startDate.slice(5), today);
     const years = Number(anniv.slice(0, 4)) - Number(s.startDate.slice(0, 4));
     if (years > 0) list.push([`Kỷ niệm ${years} năm`, anniv]);
-    const hundred = Math.max(1, Math.ceil(daysBetween(s.startDate, today) / 100)) * 100;
-    list.push([`Tròn ${hundred.toLocaleString("vi-VN")} ngày`, str(num(s.startDate) + hundred)]);
+    const hundred = Math.ceil((daysBetween(s.startDate, today) + 1) / 100) * 100;
+    list.push([`Tròn ${hundred.toLocaleString("vi-VN")} ngày`, str(num(s.startDate) + hundred - 1)]);
   }
   return list.filter((x): x is [string, string] => !!x[1])
     .map(([label, date]) => ({ label, date, left: daysBetween(today, date) }))

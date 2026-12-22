@@ -11,7 +11,7 @@ export default function Home() {
   const { settings: s, me, today } = useApp();
   const [photos, setPhotos] = useState<Photo[]>([]), [conf, setConf] = useState<Confession[]>([]), [err, setErr] = useState("");
   useEffect(() => { Promise.all([store.photos(), store.confessions()]).then(([p, c]) => { setPhotos(p); setConf(c); }).catch((e) => setErr(errorText(e))); }, []);
-  const days = s.startDate ? daysBetween(s.startDate, today) : -1;
+  const days = s.startDate ? daysBetween(s.startDate, today) + 1 : 0 /* tính cả ngày đầu */;
   const waiting = conf.filter((c) => c.author !== me && c.status === "pending").length;
   const past = photos.filter((p) => p.taken_on.slice(5) === today.slice(5) && p.taken_on.slice(0, 4) < today.slice(0, 4));
   return (
@@ -19,7 +19,7 @@ export default function Home() {
       <div className="home">
       <section className="hero">
         <h1>{s.nameA} và {s.nameB}</h1>
-        {days >= 0 ? <p className="count"><strong>{days.toLocaleString("vi-VN")}</strong><span>ngày bên nhau, từ {showDate(s.startDate)}</span></p>
+        {days > 0 ? <p className="count"><strong>{days.toLocaleString("vi-VN")}</strong><span>ngày bên nhau, từ {showDate(s.startDate)}</span></p>
           : <p><Link className="btn" href="/cai-dat">Điền ngày bắt đầu yêu</Link></p>}
       </section>
       <section className="soon">
