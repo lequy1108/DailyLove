@@ -49,7 +49,7 @@ revoke all on public.members, public.settings, public.photos, public.confessions
 grant select on public.members to authenticated;
 grant select, update (data) on public.settings to authenticated;
 grant select, insert, delete on public.photos to authenticated;
-grant select, delete, insert (author, body, open_on), update (status, punishment)
+grant select, insert (author, body, open_on), update (status, punishment)
   on public.confessions to authenticated;
 
 create policy "xem vai cua minh" on public.members for select to authenticated
@@ -77,8 +77,7 @@ create policy "phan xu" on public.confessions for update to authenticated
   using ((select private.my_slot()) is not null and author <> (select private.my_slot())
     and status = 'pending' and (open_on is null or open_on <= private.today_vn()))
   with check (author <> (select private.my_slot()) and status in ('forgiven','punished'));
-create policy "xoa thu toi cua minh" on public.confessions for delete to authenticated
-  using (author = (select private.my_slot()));
+-- Không có quyền xóa: đã thú tội thì không thu hồi được
 
 -- Kho ảnh riêng tư
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

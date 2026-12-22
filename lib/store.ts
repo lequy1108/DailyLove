@@ -17,7 +17,6 @@ export interface Store {
   confessions(): Promise<Confession[]>;
   confess(me: Slot, body: string, open_on: string | null): Promise<void>;
   judge(id: string, status: "forgiven" | "punished", punishment: string | null): Promise<void>;
-  deleteConfession(id: string): Promise<void>;
 }
 
 const newest = (a: Photo, b: Photo) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at);
@@ -75,7 +74,6 @@ function supabaseStore(url: string, key: string): Store {
       const rows = must(await db.from("confessions").update({ status, punishment }).eq("id", id).select("id"))!;
       if (!rows.length) throw new Error("Lời này đã được phán xử rồi.");
     },
-    async deleteConfession(id) { must(await db.from("confessions").delete().eq("id", id)); },
   };
 }
 
@@ -124,7 +122,6 @@ function demoStore(): Store {
     },
     confess: (me, body, open_on) => edit((x) => { x.confessions.push({ ...stamp(), author: me, body, open_on, status: "pending", punishment: null }); }),
     judge: (id, status, punishment) => edit((x) => { const c = x.confessions.find((y) => y.id === id); if (c) Object.assign(c, { status, punishment }); }),
-    deleteConfession: (id) => edit((x) => { x.confessions = x.confessions.filter((y) => y.id !== id); }),
   };
 }
 
