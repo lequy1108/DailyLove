@@ -3,7 +3,10 @@ export type Settings = {
   siteName: string; nameA: string; nameB: string;
   startDate: string; birthdayA: string; birthdayB: string; // YYYY-MM-DD hoặc rỗng
   punishments: string[];
+  tracks?: Track[]; // tủ nhạc chung của trang Tập trung
 };
+export type Track = { kind: "video" | "list"; id: string; title: string; by: Slot };
+export type Focus = { id: string; author: Slot; minutes: number; done_at: string };
 export type Photo = { id: string; author: Slot; caption: string; place: string; taken_on: string; created_at: string; likes: Slot[]; comments: number };
 export type Confession = {
   id: string; author: Slot; body: string; open_on: string | null;

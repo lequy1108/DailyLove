@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { defaults, type Confession, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
+import { defaults, type Confession, type Focus, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
 
 type NewPhoto = Pick<Photo, "caption" | "place" | "taken_on">;
@@ -13,6 +13,9 @@ export interface Store {
   removeSub(endpoint: string): Promise<void>;
   getSettings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;
+  /** Các phiên tập trung trong 8 ngày gần nhất */
+  focus(): Promise<Focus[]>;
+  addFocus(me: Slot, minutes: number): Promise<void>;
   photos(): Promise<Photo[]>;
   addPhoto(me: Slot, full: Blob, thumb: Blob, p: NewPhoto): Promise<void>;
   deletePhoto(p: Photo): Promise<void>;
@@ -58,6 +61,8 @@ function supabaseStore(url: string, key: string): Store {
     async removeSub(endpoint) { must(await db.from("push_subscriptions").delete().eq("endpoint", endpoint)); },
     async getSettings() { return { ...defaults, ...(must(await db.from("settings").select("data").single())!.data as object) }; },
     async saveSettings(s) { must(await db.from("settings").update({ data: s }).eq("id", 1)); },
+    async focus() { return must(await db.from("focus_sessions").select("id,author,minutes,done_at").gte("done_at", new Date(Date.now() - 8 * 864e5).toISOString())) as Focus[]; },
+    async addFocus(me, minutes) { must(await db.from("focus_sessions").insert({ author: me, minutes })); },
     async photos() {
       const all: Photo[] = [];
       for (let i = 0; ; i += 1000) {
@@ -115,7 +120,7 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; focus?: Focus[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -147,6 +152,8 @@ function demoStore(): Store {
     token: async () => null, saveSub: async () => {}, removeSub: async () => {},
     getSettings: async () => ({ ...defaults, ...(await read()).settings }),
     saveSettings: (s) => edit((x) => { x.settings = s; }),
+    focus: async () => (await read()).focus ?? [],
+    addFocus: (me, minutes) => edit((x) => { (x.focus ??= []).push({ id: crypto.randomUUID(), author: me, minutes, done_at: new Date().toISOString() }); }),
     photos: async () => { const x = await read(); return x.photos.map((p) => ({ ...p, likes: p.likes ?? [], comments: (x.comments ?? []).filter((c) => c.photo === p.id).length })).sort(newest); },
     like: (me, photo, on) => edit((x) => { const p = x.photos.find((y) => y.id === photo); if (p) p.likes = [...(p.likes ?? []).filter((y) => y !== me), ...(on ? [me] : [])]; }),
     comments: async (photo) => ((await read()).comments ?? []).filter((c) => c.photo === photo),

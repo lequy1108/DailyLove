@@ -16,11 +16,12 @@ export default function SettingsPage() {
     e.preventDefault(); setMsg(""); setErr("");
     const f = new FormData(e.currentTarget), g = (k: string) => String(f.get(k)).trim();
     const next = {
+      ...s,
       siteName: g("siteName") || defaults.siteName, nameA: g("nameA") || defaults.nameA, nameB: g("nameB") || defaults.nameB,
       startDate: g("startDate"), birthdayA: g("birthdayA"), birthdayB: g("birthdayB"),
       punishments: g("punishments").split("\n").map((x) => x.trim().slice(0, 200)).filter(Boolean).slice(0, 12),
     };
-    try { await store.saveSettings(next); setSettings(next); setMsg("Đã lưu."); } catch (x) { setErr(errorText(x)); }
+    try { next.tracks = (await store.getSettings()).tracks; await store.saveSettings(next); setSettings(next); setMsg("Đã lưu."); } catch (x) { setErr(errorText(x)); }
   }
   return (
     <>

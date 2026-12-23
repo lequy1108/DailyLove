@@ -84,3 +84,9 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 
 - Trang `app/anh/photobooth/page.tsx`, phần ghép ảnh ở `lib/booth.ts` (kiểu ghép, bộ lọc màu, khung).
 - Khung lấy luôn hình trang trí của từng chủ đề. Camera chỉ mở khi bấm nút, tự tắt khi chụp xong hoặc rời trang, và chỉ chạy trên https hoặc localhost.
+
+## Tập trung cùng nhau (Pomodoro)
+
+- Chạy `supabase/pomodoro.sql` (project DailyLove đã chạy rồi). Đồng hồ ở `lib/pomodoro.ts`, trang ở `app/tap-trung/page.tsx`.
+- Tủ nhạc chung lưu trong phần cài đặt (`tracks`). Dán được link video, playlist của YouTube và YouTube Music, playlist phải để Công khai hoặc Không công khai.
+- Trình phát YouTube phải luôn hiện trên trang, không được ẩn hay chỉ lấy tiếng, theo chính sách của YouTube.

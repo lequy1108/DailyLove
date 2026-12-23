@@ -33,6 +33,7 @@ export default function Home() {
         <ul className="next">{upcoming(s, today).slice(0, 4).map((u) => <li key={u.label}><span>{u.label}<small>{showDate(u.date)}</small></span><b>{u.left === 0 ? "Hôm nay" : `${u.left} ngày`}</b></li>)}</ul>
       </section>
       </div>
+      <Link className="card focus-link" href="/tap-trung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.500 2M9 2.500h6" /></svg><span><b>Tập trung cùng nhau</b><small>Đồng hồ Pomodoro kèm nhạc</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>
       <PushInvite />
       {err && <p className="err" role="alert">{err}</p>}
       {waiting > 0 && <Link className="notice" href="/thu-toi"><span>{nameOf(s, me === "a" ? "b" : "a")} có {waiting} lời thú tội đang chờ bạn phán xử</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>}

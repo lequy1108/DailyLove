@@ -10,6 +10,7 @@ import type { AppIcon } from "@/lib/icons";
 import { DockTop } from "./DockTop";
 import { Garland } from "./Garland";
 import { SideDecor } from "./SideDecor";
+import { PomoPill } from "./PomoPill";
 import { PlayButton, Weather } from "./Weather";
 import { MusicButton } from "./MusicButton";
 import { StockingDock, destinations } from "./StockingDock";
@@ -59,7 +60,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
-          <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><span className="top-do"><MusicButton theme={theme} /><PlayButton theme={theme} /></span></header>
+          <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><span className="top-do"><MusicButton theme={theme} /><PomoPill me={me}><PlayButton theme={theme} /></PomoPill></span></header>
           {/* Tất và tuyết chỉ dành cho Noel */}
           <StockingDock items={destinations} current={path.startsWith("/anh") ? "/anh" : path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} />
           {store.demo && <p className="demo">Đang dùng thử: dữ liệu chỉ lưu trong trình duyệt này. Đổi vai ở mục Cài đặt.</p>}
