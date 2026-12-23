@@ -3,7 +3,7 @@ export type Settings = {
   siteName: string; nameA: string; nameB: string;
   startDate: string; birthdayA: string; birthdayB: string; // YYYY-MM-DD hoặc rỗng
   punishments: string[];
-  tracks?: Track[]; // tủ nhạc chung của trang Tập trung
+  tracks?: Track[]; // tủ nhạc của từng người ở trang Tập trung, phân theo by
 };
 export type Track = { kind: "video" | "list"; id: string; title: string; by: Slot };
 export type Focus = { id: string; author: Slot; minutes: number; done_at: string };

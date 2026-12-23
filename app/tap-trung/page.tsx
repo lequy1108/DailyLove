@@ -18,7 +18,7 @@ type Pref = { src: string; rest: boolean; volume: number };
 
 export default function PomodoroPage() {
   const { me, settings, setSettings, theme, today } = useApp(), p = useSyncExternalStore(pomo.subscribe, pomo.get, pomo.server);
-  const other = me === "a" ? "b" : "a", tracks = useMemo(() => settings.tracks ?? [], [settings.tracks]);
+  const other = me === "a" ? "b" : "a", tracks = useMemo(() => (settings.tracks ?? []).filter((t) => t.by === me), [settings.tracks, me]) /* mỗi người một tủ nhạc */;
   const [pref, setPrefState] = useState<Pref>({ src: "nen", rest: true, volume: 60 }), [ready, setReady] = useState(false);
   const [list, setList] = useState<Focus[]>([]), [link, setLink] = useState(""), [msg, setMsg] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   useEffect(() => { try { setPrefState((o) => ({ ...o, ...JSON.parse(localStorage.getItem("pomodoro-nhac") ?? "{}") })); } catch {} setReady(true); }, []);
@@ -35,12 +35,12 @@ export default function PomodoroPage() {
   function add(e: FormEvent) {
     e.preventDefault(); const t = parseLink(link);
     if (!t) { setErr(/(list=)(RD|LM|LL|WL)/.test(link) ? "Danh sách này chỉ riêng tài khoản của bạn mở được. Bạn tạo một playlist mới, để chế độ Không công khai hoặc Công khai rồi dán link nhé." : "Mình không nhận ra link này. Bạn dán link video hoặc playlist của YouTube, YouTube Music nhé."); return; }
-    run(async () => { if (tracks.length >= 40 && !tracks.some((x) => x.id === t.id)) throw new Error("Tủ nhạc đã đủ 40 mục, bạn bỏ bớt trước nhé."); await change((l) => (l.some((x) => x.id === t.id) ? l : [...l, { ...t, title: t.kind === "list" ? "Playlist mới" : "Bài mới", by: me }])); setLink(""); setPref({ src: `yt:${t.id}` }); setMsg("Đã thêm vào tủ nhạc chung."); });
+    run(async () => { if (tracks.length >= 40 && !tracks.some((x) => x.id === t.id)) throw new Error("Tủ nhạc đã đủ 40 mục, bạn bỏ bớt trước nhé."); await change((l) => (l.some((x) => x.id === t.id && x.by === me) ? l : [...l, { ...t, title: t.kind === "list" ? "Playlist mới" : "Bài mới", by: me }])); setLink(""); setPref({ src: `yt:${t.id}` }); setMsg("Đã thêm vào tủ nhạc của bạn."); });
   }
   const named = useRef(new Set<string>());
   const onTitle = useCallback((id: string, title: string) => { // tự lấy tên từ YouTube ở lần phát đầu
     const t = tracks.find((x) => x.id === id); if (!t || !/^(Playlist|Bài) mới$/.test(t.title) || named.current.has(id)) return; named.current.add(id);
-    change((l) => l.map((x) => (x.id === id ? { ...x, title: (x.kind === "list" ? `Playlist: ${title}` : title).slice(0, 90) } : x))).catch(() => {});
+    change((l) => l.map((x) => (x.id === id && x.by === me ? { ...x, title: (x.kind === "list" ? `Playlist: ${title}` : title).slice(0, 90) } : x))).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tracks]);
 
@@ -92,9 +92,9 @@ export default function PomodoroPage() {
           <form className="stack addlink" onSubmit={add}><label>Dán link YouTube hoặc YouTube Music<input value={link} inputMode="url" placeholder="https://music.youtube.com/playlist?list=…" onChange={(e) => { setLink(e.target.value); setErr(""); }} /></label>
             <div className="actions"><button className="btn" disabled={busy || !link.trim()}>Thêm vào tủ nhạc</button><span className="saved" role="status">{msg}</span></div></form>
           {err && <p className="err" role="alert">{err}</p>}
-          {tracks.length > 0 && <ul className="shelf">{tracks.map((t) => <li key={t.id}><button type="button" className="shelf-pick" aria-pressed={track?.id === t.id} onClick={() => setPref({ src: `yt:${t.id}` })}><b>{t.title}</b><small>{t.kind === "list" ? "Playlist" : "Bài hát"}, {nameOf(settings, t.by)} thêm</small></button>
+          {tracks.length > 0 && <ul className="shelf">{tracks.map((t) => <li key={t.id}><button type="button" className="shelf-pick" aria-pressed={track?.id === t.id} onClick={() => setPref({ src: `yt:${t.id}` })}><b>{t.title}</b><small>{t.kind === "list" ? "Playlist" : "Bài hát"}</small></button>
             <a className="round" href={linkOf(t)} target="_blank" rel="noreferrer" aria-label={`Mở ${t.title} trên YouTube`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3" /></svg></a>
-            <ConfirmButton className="text" disabled={busy} title="Bỏ khỏi tủ nhạc?" text="Tủ nhạc dùng chung nên mục này sẽ mất ở cả hai máy." action="Bỏ" onConfirm={() => run(async () => { await change((l) => l.filter((x) => x.id !== t.id)); })}>Bỏ</ConfirmButton></li>)}</ul>}
+            <ConfirmButton className="text" disabled={busy} title="Bỏ khỏi tủ nhạc?" text="Muốn nghe lại thì bạn dán link thêm lần nữa." action="Bỏ" onConfirm={() => run(async () => { await change((l) => l.filter((x) => x.id !== t.id || x.by !== me)); })}>Bỏ</ConfirmButton></li>)}</ul>}
         </section>
 
         <section className="card stack">
