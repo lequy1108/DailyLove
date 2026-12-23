@@ -1,4 +1,5 @@
 import type { Theme } from "./dates";
+import type { Shot } from "./scene";
 
 /** Hiệu ứng theo chủ đề, vẽ bằng canvas: thứ rơi trên trời (nằm sau nội dung), lớp tuyết ở đáy và các trò bấm nút (nằm trước). */
 type Kind = "tuyet" | "canh" | "giay" | "tim";
@@ -7,7 +8,7 @@ export const actions: Record<Theme, string> = {
   noel: "Dọn tuyết", tet: "Đốt pháo", nammoi: "Bắn pháo hoa", valentine: "Thả tim bay", kyniem: "Thả tim bay", hoa: "Gọi gió", sinhnhat: "Bắn pháo giấy", thuong: "Gọi mèo",
 };
 type Flake = { x: number; y: number; z: number; r: number; a: number; spin: number; p: number; c: string; star: boolean };
-type Bit = { x: number; y: number; vx: number; vy: number; g: number; drag: number; r: number; life: number; max: number; a: number; spin: number; c: string; k: "bui" | "vun" | "tia" | "giay" | "canh" | "tim"; flutter?: number };
+type Bit = { x: number; y: number; vx: number; vy: number; g: number; drag: number; r: number; life: number; max: number; a: number; spin: number; c: string; k: "bui" | "vun" | "tia" | "giay" | "canh" | "tim" | "qua"; flutter?: number };
 const R = Math.random, between = (a: number, b: number) => a + R() * (b - a), pick = <T,>(l: T[]) => l[Math.floor(R() * l.length)];
 const PETAL = "M0-8C7-4 6 5 0 8-6 5-7-4 0-8Z", HEART = "M0 8C-12-1-9-9-3.500-9-1-9 0-7 0-6 0-7 1-9 3.500-9 9-9 12-1 0 8Z", KEY = "tuyet-day";
 const FULL_AWAY = 6 * 3600, FULL_OPEN = 200; // giây để tuyết đầy: khi đóng app, khi đang mở
@@ -62,9 +63,9 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
       g.lineTo(w + 9, h + 4); g.closePath();
     };
     let peak = 0; for (let i = 0; i < col.length; i += 6) peak = Math.max(peak, top(i));
-    if (peak < 0.6) return;
-    line(1.06, Math.min(7, peak * 0.16), 9); g.fillStyle = "#d3e2ec"; g.fill();
-    const d = g.createLinearGradient(0, h - peak, 0, h); d.addColorStop(0, "#fff"); d.addColorStop(0.35, "#fbfdfe"); d.addColorStop(1, "#dbe8f0");
+    if (peak < 0.6) return; const dark = document.documentElement.dataset.sky === "dem";
+    line(1.06, Math.min(7, peak * 0.16), 9); g.fillStyle = dark ? "#8ea6c9" : "#d3e2ec"; g.fill();
+    const d = g.createLinearGradient(0, h - peak, 0, h); for (const [o, c] of (dark ? [[0, "#e9f1fc"], [0.35, "#d6e2f4"], [1, "#a3b8d8"]] : [[0, "#fff"], [0.35, "#fbfdfe"], [1, "#dbe8f0"]]) as [number, string][]) d.addColorStop(o, c);
     line(1, 0, 0); g.fillStyle = d; g.fill();
     if (grain) { g.fillStyle = grain; g.fill(); }
     // gờ sáng ở mép và những hõm bóng mềm cho mặt tuyết có khối
@@ -135,6 +136,34 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
     else if (theme === "sinhnhat") for (const s of [-1, 1]) for (let k = 0; k < 2; k++) after(k * 0.35, () => { for (let i = 0; i < 75; i++) { const a = between(0.95, 1.42), v = between(0.55, 1.15) * Math.min(1250, h * 1.45); bit({ x: s < 0 ? -6 : w + 6, y: h * 0.92, vx: -s * Math.cos(a) * v, vy: -Math.sin(a) * v, g: 520, drag: 1.25, r: between(0.7, 1.25), c: pick([...colors, "#fff"]), k: "giay", max: 7, flutter: between(20, 60) }); } });
     else for (let i = 0; i < 54; i++) after(R() * 1.5, () => bit({ x: between(0, w), y: h + 20, vy: between(-430, -190), g: -12, drag: 0.22, r: between(0.7, 2.6), a: between(-0.4, 0.4), spin: between(-0.4, 0.4), c: pick(colors), k: "tim", max: 6, flutter: between(20, 60) }));
   };
+  // ---------- Cầu tuyết, tuyết rụng từ cây, quà ông già Noel thả ----------
+  const balls: { x0: number; y0: number; x: number; y: number; f: number }[] = [], splats: { x: number; y: number; v: number; life: number; dots: number[][] }[] = [];
+  const shot = (s: Shot) => {
+    if (!snowy || reduced) return;
+    if (s.k === "bong") { if (balls.length < 6) balls.push({ x0: w / 2 + between(-90, 90), y0: h + 40, x: s.x, y: s.y, f: 0 }); }
+    else if (s.k === "rung") {
+      const n = Math.min(46, 14 + s.w / 6);
+      for (let i = 0; i < n; i++) { const q = R(), half = s.w * 0.5 * (0.15 + q * 0.75); bit({ x: s.x + s.w / 2 + between(-half, half), y: s.y + s.h * (0.1 + q * 0.75), vx: between(-26, 26), vy: between(-30, 50), g: 330, drag: 0.8, r: between(1.6, 5), k: "vun", max: 2 }); }
+      for (let i = 0; i < 7; i++) bit({ x: s.x + s.w * between(0.2, 0.8), y: s.y + s.h * between(0.3, 0.8), vy: between(14, 50), r: between(14, 30), k: "bui", max: between(0.8, 1.5) });
+    } else for (let i = 0; i < 5; i++) after(i * 0.16, () => bit({ x: s.x + i * 9, y: s.y, vx: between(-20, 60), vy: -40, g: 120, drag: 0.5, r: between(0.8, 1.2), c: pick(["#ff6056", "#ffdf69", "#61f9d7"]), spin: between(-1.6, 1.6), a: 0, k: "qua", max: 7, flutter: 26 }));
+  };
+  const drawBalls = (g: CanvasRenderingContext2D, dt: number) => {
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i]; b.f += dt / 0.4;
+      if (b.f < 1) { const f = b.f, x = b.x0 + (b.x - b.x0) * f, y = b.y0 + (b.y - b.y0) * f - Math.sin(f * Math.PI) * 70, r = 34 - 20 * f; g.drawImage(near, x - r, y - r, r * 2, r * 2); continue; }
+      balls.splice(i, 1); if (splats.length > 6) splats.shift();
+      splats.push({ x: b.x, y: b.y, v: 0, life: 3.4, dots: [[0, 0, 21], ...Array.from({ length: 13 }, () => { const a = R() * 6.3, d = between(8, 30); return [Math.cos(a) * d, Math.sin(a) * d, Math.max(3.5, 15 - d * 0.38)]; })] });
+      for (let k = 0; k < 16; k++) { const a = R() * 6.3, v = between(60, 260); bit({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 560, drag: 1, r: between(1.2, 4), k: "vun", max: 1.1 }); }
+    }
+    for (let i = splats.length - 1; i >= 0; i--) {
+      const s = splats[i]; s.life -= dt; if (s.life <= 0) { splats.splice(i, 1); continue; }
+      if (s.life < 2.8) s.v = Math.min(46, s.v + dt * 26); s.y += s.v * dt; const a = Math.min(1, s.life / 1.2), long = 1 + s.v / 90;
+      g.globalAlpha = a * 0.8; g.drawImage(shade, s.x - 36, s.y - 30, 78, 82); g.globalAlpha = a;
+      for (const [x, y, r] of s.dots) g.drawImage(near, s.x + x - r, s.y + y * long - r, r * 2, r * 2 * long);
+    }
+    g.globalAlpha = 1;
+  };
+
   const strings: { x: number; n: number; gap: number; left: number; at: number }[] = [];
   const drawStrings = (g: CanvasRenderingContext2D) => {
     for (let q = strings.length - 1; q >= 0; q--) {
@@ -180,7 +209,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
       drawSnow(G);
     }
     for (const l of litter) solid(G, l.k, l.x, l.y, l.r, l.a, 0.45, l.c);
-    drawStrings(G);
+    drawStrings(G); if (snowy) drawBalls(G, dt);
     const keep: Bit[] = [];
     for (const b of bits) {
       b.life -= dt; if (b.life <= 0) continue;
@@ -190,6 +219,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
       const f = b.life / b.max;
       if (b.k === "bui") { const r = b.r * (1.8 - f * 0.9); G.globalAlpha = f * 0.42; G.drawImage(far, b.x - r, b.y - r, r * 2, r * 2); }
       else if (b.k === "vun") { G.globalAlpha = Math.min(1, f * 2); G.drawImage(near, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); if (b.vy > 0 && snowy && b.y > h - (col[Math.floor(b.x / STEP)] ?? 0)) continue; }
+      else if (b.k === "qua") { G.globalAlpha = Math.min(1, f * 5); G.save(); G.translate(b.x, b.y); G.rotate(Math.sin(b.life * 2 + b.spin) * 0.35); G.scale(b.r, b.r); G.strokeStyle = "#ffffffb0"; G.lineWidth = 1; G.beginPath(); G.moveTo(-9, -9); G.lineTo(-13, -26); G.moveTo(9, -9); G.lineTo(13, -26); G.stroke(); G.fillStyle = "#fff"; G.beginPath(); G.arc(0, -25, 16, Math.PI, 0); G.closePath(); G.fill(); G.fillStyle = b.c; G.fillRect(-9, -9, 18, 18); G.fillStyle = "#fff"; G.fillRect(-2, -9, 4, 18); G.fillRect(-9, -2, 18, 4); G.restore(); if (b.y > h - 14) continue; }
       else if (b.k === "tia") { G.globalAlpha = Math.min(1, f * 1.6); G.strokeStyle = b.c; G.lineWidth = b.r; G.lineCap = "round"; G.beginPath(); G.moveTo(b.x, b.y); G.lineTo(px - b.vx * 0.075, py - b.vy * 0.075); G.stroke(); }
       else {
         G.globalAlpha = Math.min(1, f * 4); solid(G, b.k, b.x, b.y, b.r, b.a, b.k === "tim" ? 1 : Math.cos(b.life * 7 + b.spin), b.c);
@@ -211,7 +241,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   size(); caps(depth); raf = requestAnimationFrame(frame);
   addEventListener("resize", onSize); document.addEventListener("visibilitychange", onSee); addEventListener("pagehide", save);
   return {
-    act,
+    act, shot,
     stop() {
       cancelAnimationFrame(raf); save(); removeEventListener("resize", onSize); document.removeEventListener("visibilitychange", onSee); removeEventListener("pagehide", save);
       if (mover) mover.style.visibility = "hidden"; if (snowy) document.documentElement.style.removeProperty("--snow");

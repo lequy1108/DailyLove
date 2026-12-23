@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { defaults, type Confession, type Focus, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
+import { defaults, type Confession, type Focus, type SnowDrawing, type SnowPart, type SnowSlot, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
 
 type NewPhoto = Pick<Photo, "caption" | "place" | "taken_on">;
@@ -15,6 +15,12 @@ export interface Store {
   saveSettings(s: Settings): Promise<void>;
   /** Các phiên tập trung trong 8 ngày gần nhất */
   focus(): Promise<Focus[]>;
+  drawings(): Promise<SnowDrawing[]>;
+  addDrawing(me: Slot, strokes: number[][]): Promise<void>;
+  clearDrawings(me: Slot): Promise<void>;
+  snowman(season: number): Promise<SnowPart[]>;
+  addPart(me: Slot, season: number, slot: SnowSlot, look: number): Promise<void>;
+  removePart(season: number, slot: SnowSlot): Promise<void>;
   addFocus(me: Slot, minutes: number): Promise<void>;
   photos(): Promise<Photo[]>;
   addPhoto(me: Slot, full: Blob, thumb: Blob, p: NewPhoto): Promise<void>;
@@ -36,6 +42,7 @@ export interface Store {
   reply(me: Slot, letter: string, body: string): Promise<void>;
 }
 
+const TAKEN = "Món này vừa có người đắp, hoặc hôm nay bạn đã đắp rồi.";
 const newest = (a: Photo, b: Photo) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at);
 
 function supabaseStore(url: string, key: string): Store {
@@ -62,6 +69,12 @@ function supabaseStore(url: string, key: string): Store {
     async getSettings() { return { ...defaults, ...(must(await db.from("settings").select("data").single())!.data as object) }; },
     async saveSettings(s) { must(await db.from("settings").update({ data: s }).eq("id", 1)); },
     async focus() { return must(await db.from("focus_sessions").select("id,author,minutes,done_at").gte("done_at", new Date(Date.now() - 8 * 864e5).toISOString())) as Focus[]; },
+    async drawings() { return must(await db.from("snow_drawings").select("id,author,strokes,created_at").gte("created_at", new Date(Date.now() - 24 * 36e5).toISOString()).order("created_at")) as SnowDrawing[]; },
+    async addDrawing(me, strokes) { must(await db.from("snow_drawings").insert({ author: me, strokes })); await db.from("snow_drawings").delete().eq("author", me).lt("created_at", new Date(Date.now() - 48 * 36e5).toISOString()); },
+    async clearDrawings(me) { must(await db.from("snow_drawings").delete().eq("author", me)); },
+    async snowman(season) { return must(await db.from("snowman_parts").select("slot,look,author,day").eq("season", season).order("day")) as SnowPart[]; },
+    async addPart(me, _season, slot, look) { const r = await db.from("snowman_parts").insert({ author: me, slot, look }); if (r.error?.code === "23505") throw new Error(TAKEN); must(r); },
+    async removePart(season, slot) { must(await db.from("snowman_parts").delete().eq("season", season).eq("slot", slot)); },
     async addFocus(me, minutes) { must(await db.from("focus_sessions").insert({ author: me, minutes })); },
     async photos() {
       const all: Photo[] = [];
@@ -120,7 +133,7 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; focus?: Focus[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; focus?: Focus[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -153,6 +166,12 @@ function demoStore(): Store {
     getSettings: async () => ({ ...defaults, ...(await read()).settings }),
     saveSettings: (s) => edit((x) => { x.settings = s; }),
     focus: async () => (await read()).focus ?? [],
+    drawings: async () => ((await read()).drawings ?? []).filter((d) => Date.parse(d.created_at) > Date.now() - 24 * 36e5),
+    addDrawing: (me, strokes) => edit((x) => { (x.drawings ??= []).push({ ...stamp(), author: me, strokes }); }),
+    clearDrawings: (me) => edit((x) => { x.drawings = x.drawings?.filter((d) => d.author !== me); }),
+    snowman: async (season) => ((await read()).snowman ?? []).filter((p) => p.season === season),
+    addPart: (me, season, slot, look) => edit((x) => { const l = (x.snowman ??= []), day = todayVN(); if (l.some((p) => p.season === season && (p.slot === slot || (p.author === me && p.day === day)))) throw new Error(TAKEN); l.push({ season, slot, look, author: me, day }); }),
+    removePart: (season, slot) => edit((x) => { x.snowman = x.snowman?.filter((p) => p.season !== season || p.slot !== slot); }),
     addFocus: (me, minutes) => edit((x) => { (x.focus ??= []).push({ id: crypto.randomUUID(), author: me, minutes, done_at: new Date().toISOString() }); }),
     photos: async () => { const x = await read(); return x.photos.map((p) => ({ ...p, likes: p.likes ?? [], comments: (x.comments ?? []).filter((c) => c.photo === p.id).length })).sort(newest); },
     like: (me, photo, on) => edit((x) => { const p = x.photos.find((y) => y.id === photo); if (p) p.likes = [...(p.likes ?? []).filter((y) => y !== me), ...(on ? [me] : [])]; }),

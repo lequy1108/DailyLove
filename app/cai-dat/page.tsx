@@ -8,10 +8,11 @@ import { DateField } from "@/components/DateField";
 import { store, errorText } from "@/lib/store";
 import { themes, type Theme } from "@/lib/dates";
 import { defaults } from "@/lib/types";
+import { setLively, useLively } from "@/lib/scene";
 
 export default function SettingsPage() {
   const { settings: s, setSettings, preview, setPreview, signOut, today } = useApp();
-  const [msg, setMsg] = useState(""), [err, setErr] = useState("");
+  const lively = useLively(), [msg, setMsg] = useState(""), [err, setErr] = useState("");
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setMsg(""); setErr("");
     const f = new FormData(e.currentTarget), g = (k: string) => String(f.get(k)).trim();
@@ -29,6 +30,7 @@ export default function SettingsPage() {
       <section className="card stack">
         <Select label="Xem thử giao diện" value={preview} onChange={(v) => setPreview(v as Theme | "")} hint="Chỉ đổi trên máy bạn và về tự động khi tải lại trang."
           options={[{ value: "", label: "Tự động theo ngày" }, ...Object.entries(themes).map(([value, label]) => ({ value, label, swatch: value }))]} />
+        <label className="switch"><span>Cảnh động<small>Đóng băng, ném tuyết và thứ rơi trên trời. Tắt nếu máy bị nóng hoặc giật.</small></span><input type="checkbox" role="switch" checked={lively} onChange={(e) => setLively(e.target.checked)} /></label>
         <IconPicker />
       </section>
       <PushCard />

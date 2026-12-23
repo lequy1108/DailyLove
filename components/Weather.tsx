@@ -2,20 +2,22 @@
 import { useEffect, useRef } from "react";
 import type { Theme } from "@/lib/dates";
 import { actions, startWeather } from "@/lib/weather";
+import { onShot } from "@/lib/scene";
 
 const bus = typeof window === "undefined" ? null : new EventTarget();
 
 /** Lớp hiệu ứng theo chủ đề. `only="sky"`: chỉ phần rơi phía sau, dùng trong cảnh mở thư. */
-export function Weather({ theme, only }: { theme: Theme; only?: "sky" }) {
+export function Weather({ theme, only, still }: { theme: Theme; only?: "sky"; still?: boolean }) {
   const sky = useRef<HTMLCanvasElement>(null), front = useRef<HTMLCanvasElement>(null), mover = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     let run: ReturnType<typeof startWeather>;
-    const act = () => run.act(), start = () => { run?.stop(); run = startWeather(sky.current!, front.current, mover.current, theme, mq.matches); };
+    const act = () => run.act(), start = () => { run?.stop(); run = startWeather(sky.current!, front.current, mover.current, theme, mq.matches || !!still); };
     // chờ data-theme đổi xong để lấy đúng màu
     const id = requestAnimationFrame(() => { start(); mq.addEventListener("change", start); bus?.addEventListener("bam", act); });
-    return () => { cancelAnimationFrame(id); mq.removeEventListener("change", start); bus?.removeEventListener("bam", act); run?.stop(); };
-  }, [theme]);
+    const off = only ? undefined : onShot((s) => run?.shot(s));
+    return () => { cancelAnimationFrame(id); mq.removeEventListener("change", start); bus?.removeEventListener("bam", act); off?.(); run?.stop(); };
+  }, [theme, only, still]);
   return (
     <>
       <canvas ref={sky} key={`${theme}-s`} className="sky" aria-hidden="true" />

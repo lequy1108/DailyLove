@@ -4,7 +4,7 @@ const HEART = "M0 6C-9-3-7-10-3-10-1-10 0-8 0-7 0-8 1-10 3-10 7-10 9-3 0 6Z";
 function Ornament({ t, i }: { t: Theme; i: number }) {
   const c = `var(--o${(i % 3) + 1})`;
   switch (t) {
-    case "noel": return <><rect x="-3" y="-1" width="6" height="6" fill="var(--line)" /><path className="bulb" style={{ animationDelay: `${(i % 4) * 0.5}s` }} d="M-5 5h10c2 8-2 15-5 18-3-3-7-10-5-18Z" fill={c} /></>;
+    case "noel": return <><rect x="-3" y="-1" width="6" height="6" fill="var(--line)" /><path data-bong={i} className="bulb" style={{ animationDelay: `${(i % 4) * 0.5}s` }} d="M-5 5h10c2 8-2 15-5 18-3-3-7-10-5-18Z" fill={c} /></>;
     case "nammoi": return <path d="M0 0 3 10 13 13 3 16 0 27-3 16-13 13-3 10Z" fill={c} />;
     case "tet": return i % 2
       ? <g transform="translate(0 12)">{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-7" rx="5" ry="7" fill="var(--o1)" transform={`rotate(${r})`} />)}<circle r="3.5" fill="var(--o3)" /></g>

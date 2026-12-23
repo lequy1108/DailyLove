@@ -85,6 +85,14 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - Trang `app/anh/photobooth/page.tsx`, phần ghép ảnh ở `lib/booth.ts` (kiểu ghép, bộ lọc màu, khung).
 - Khung lấy luôn hình trang trí của từng chủ đề. Camera chỉ mở khi bấm nút, tự tắt khi chụp xong hoặc rời trang, và chỉ chạy trên https hoặc localhost.
 
+## Làng tuyết (chủ đề Noel)
+
+- Nền vẽ ở `components/Scene.tsx`, màu theo giờ Việt Nam (sáng, ngày, chiều, đêm) nằm trong `globals.css`, phần "Làng tuyết".
+- `components/Frost.tsx`: để yên 20 giây thì băng mọc ở viền, chà để lau. Không chạy khi đang gõ chữ, mở thư, chụp ảnh hay phát YouTube.
+- `components/SnowPlay.tsx`: chạm người tuyết, cây, bóng đèn, nhà, ông già Noel; chạm chỗ trống thì ném cầu tuyết.
+- Sân tuyết ở `app/tuyet/page.tsx`, dữ liệu trong `supabase/san-tuyet.sql` (project DailyLove đã chạy rồi). Nét vẽ hiện 24 giờ, mỗi người đắp một món cho người tuyết mỗi ngày.
+- Tắt cảnh động trong Cài đặt, nhớ riêng từng máy.
+
 ## Tập trung cùng nhau (Pomodoro)
 
 - Chạy `supabase/pomodoro.sql` (project DailyLove đã chạy rồi). Đồng hồ ở `lib/pomodoro.ts`, trang ở `app/tap-trung/page.tsx`.

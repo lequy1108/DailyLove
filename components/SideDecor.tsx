@@ -40,9 +40,9 @@ const Lantern = ({ y, x, s = 1, k }: At & { k: number }) => (
 const L: Record<Theme, ReactNode> = {
   noel: <>
     <path d="M0 596q90-34 190-10 90 20 130 54H0Z" fill="#fff" />
-    <Pine x={132} y={606} s={1.35} c="#1f6b52" />
+    <g data-cham="cay"><g className="sp-cay"><Pine x={132} y={606} s={1.35} c="#1f6b52" />
     {[[132, 250, "#ffdf69"], [100, 330, "#ff6056"], [168, 372, "#61f9d7"], [92, 440, "#ffa855"], [150, 470, "#ff6056"], [206, 486, "#ffdf69"], [66, 540, "#61f9d7"], [130, 552, "#ffdf69"], [196, 556, "#ff6056"]].map(([x, y, c], i) => <circle key={i} className="d-blink" style={delay(i * 0.7)} cx={x} cy={y} r="10" fill={c as string} />)}
-    <path className="d-blink" d="m132 128 9 20 22 2-17 15 5 22-19-12-19 12 5-22-17-15 22-2Z" fill="#ffdf69" />
+    <path className="d-blink" d="m132 128 9 20 22 2-17 15 5 22-19-12-19 12 5-22-17-15 22-2Z" fill="#ffdf69" /></g></g>
     <Gift x={196} y={620} c="#ff6056" b="#fff" w={84} h={62} /><Gift x={14} y={626} c="#ffa855" b="#ff6056" w={64} h={46} />
   </>,
   nammoi: <>
@@ -84,12 +84,13 @@ const L: Record<Theme, ReactNode> = {
 
 /** Người tuyết và hai cây thông, tách riêng khỏi nền tuyết để dùng lại ở trang chủ */
 const SnowPals = <>
-    <Pine x={262} y={590} s={0.75} c="#2d7f63" /><Pine x={44} y={616} s={0.5} c="#1f6b52" />
+    <g data-cham="cay"><g className="sp-cay"><Pine x={262} y={590} s={0.75} c="#2d7f63" /></g></g><g data-cham="cay"><g className="sp-cay"><Pine x={44} y={616} s={0.5} c="#1f6b52" /></g></g>
+    <g data-cham="nguoi">
     <circle cx="156" cy="548" r="66" fill="#fff" stroke="#d5e6ee" strokeWidth="4" /><circle cx="156" cy="444" r="48" fill="#fff" stroke="#d5e6ee" strokeWidth="4" />
-    <path d="M112 520 56 470m16 14-22 4M200 520l54-46m-14 12 20 8" stroke="#7a5238" strokeWidth="7" strokeLinecap="round" fill="none" />
-    <path d="M112 398h88v12q0 6-6 6h-76q-6 0-6-6ZM126 340h60v60h-60Z" fill="#152720" /><path d="M126 382h60v16h-60Z" fill="#ff6056" />
+    <path d="M112 520 56 470m16 14-22 4" stroke="#7a5238" strokeWidth="7" strokeLinecap="round" fill="none" /><g className="sp-tay"><path d="M200 520l54-46m-14 12 20 8" stroke="#7a5238" strokeWidth="7" strokeLinecap="round" fill="none" /></g>
+    <g className="sp-mu"><path d="M112 398h88v12q0 6-6 6h-76q-6 0-6-6ZM126 340h60v60h-60Z" fill="var(--mu,#152720)" /><path d="M126 382h60v16h-60Z" fill="#ff6056" /></g>
     <circle cx="140" cy="438" r="5" fill="#152720" /><circle cx="172" cy="438" r="5" fill="#152720" /><path d="m156 448-34 10 34 4Z" fill="#ffa855" /><path d="M144 470q14 10 28-2" stroke="#152720" strokeWidth="4" strokeLinecap="round" fill="none" />
-    <path d="M110 478q46 26 92 0l4 18q-14 8-30 10l6 44h-26l-4-42q-24 0-46-12Z" fill="#ff6056" /><circle cx="156" cy="546" r="6" fill="#152720" /><circle cx="156" cy="574" r="6" fill="#152720" />
+    <path d="M110 478q46 26 92 0l4 18q-14 8-30 10l6 44h-26l-4-42q-24 0-46-12Z" fill="#ff6056" /><circle cx="156" cy="546" r="6" fill="#152720" /><circle cx="156" cy="574" r="6" fill="#152720" /></g>
 </>;
 
 const R: Record<Theme, ReactNode> = {

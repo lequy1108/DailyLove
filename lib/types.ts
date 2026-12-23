@@ -7,6 +7,9 @@ export type Settings = {
 };
 export type Track = { kind: "video" | "list"; id: string; title: string; by: Slot };
 export type Focus = { id: string; author: Slot; minutes: number; done_at: string };
+export type SnowDrawing = { id: string; author: Slot; strokes: number[][]; created_at: string };
+export type SnowSlot = "mu" | "mat" | "mui" | "khan" | "tay" | "cuc";
+export type SnowPart = { slot: SnowSlot; look: number; author: Slot; day: string };
 export type Photo = { id: string; author: Slot; caption: string; place: string; taken_on: string; created_at: string; likes: Slot[]; comments: number };
 export type Confession = {
   id: string; author: Slot; body: string; open_on: string | null;

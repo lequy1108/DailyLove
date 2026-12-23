@@ -10,6 +10,10 @@ import type { AppIcon } from "@/lib/icons";
 import { DockTop } from "./DockTop";
 import { Garland } from "./Garland";
 import { SideDecor } from "./SideDecor";
+import { Scene } from "./Scene";
+import { Frost } from "./Frost";
+import { SnowPlay } from "./SnowPlay";
+import { skyNow, useLively } from "@/lib/scene";
 import { PomoPill } from "./PomoPill";
 import { PlayButton, Weather } from "./Weather";
 import { MusicButton } from "./MusicButton";
@@ -26,7 +30,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
   const [settings, setSettings] = useState<Settings | null>(null);
   const [preview, setPreview] = useState<Theme | "">("");
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""), lively = useLively();
 
   const load = useCallback(async () => {
     try {
@@ -45,9 +49,12 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
   }, [load]);
 
   const theme: Theme = !today ? "thuong" : preview || themeFor(today, settings ?? undefined);
-  useEffect(() => { document.documentElement.dataset.theme = theme;
+  useEffect(() => { const root = document.documentElement; root.dataset.theme = theme;
+    // Noel: trời đổi theo giờ thật
+    const sky = () => { if (theme === "noel") root.dataset.sky = skyNow(); else delete root.dataset.sky; paint(); }, paint = () =>
     // thanh trạng thái của điện thoại đổi màu theo chủ đề
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+    sky(); const id = setInterval(sky, 60000); return () => clearInterval(id);
   }, [theme]);
   useEffect(() => { window.scrollTo(0, 0); }, [path]); // để luôn thấy dây trang trí khi đổi trang
 
@@ -56,7 +63,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   return (
     <>
-      <SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} />
+      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay /></>}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
