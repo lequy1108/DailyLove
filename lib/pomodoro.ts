@@ -49,6 +49,6 @@ export const pomo = {
   start() { try { ding ??= new AudioContext(); ding.resume(); } catch {} put({ running: true, endAt: Date.now() + s.left * 1000 }); },
   pause() { put({ running: false, left: Math.max(1, Math.ceil((s.endAt - Date.now()) / 1000)), endAt: 0 }); },
   go(phase: Phase) { put({ phase, running: false, endAt: 0, left: secs(phase) }); },
-  set(x: Partial<Pick<Pomo, "focus" | "short" | "long" | "auto" | "task">>) { put(x); if (!s.running) put({ left: secs(s.phase) }); },
+  set(x: Partial<Pick<Pomo, "focus" | "short" | "long" | "auto" | "task">>) { put(x); if (!s.running && s.phase in x) put({ left: secs(s.phase) }); /* chỉ đổi giờ mới đặt lại đồng hồ */ },
 };
 export const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
