@@ -18,7 +18,7 @@ const Balloon = ({ c, heart, ...p }: At & { c: string; heart?: boolean }) => (
 const Gift = ({ c, b, w = 90, h = 70, ...p }: At & { c: string; b: string; w?: number; h?: number }) => (
   <g transform={at(p)}><rect y={-h} width={w} height={h} rx="8" fill={c} /><rect x="-5" y={-h - 8} width={w + 10} height="22" rx="7" fill={c} /><path d={`M-5 ${-h + 14}h${w + 10}`} stroke="#0002" strokeWidth="3" />
     <rect x={w / 2 - 7} y={-h - 8} width="14" height={h + 8} fill={b} /><path d={`M${w / 2} ${-h - 8}c-30-2-34-28-18-28 12 0 18 16 18 28 0-12 6-28 18-28 16 0 12 26-18 28Z`} fill={b} /></g>);
-const Flower = ({ c, m = "#ffd34e", n = 6, ...p }: At & { c: string; m?: string; n?: number }) => (
+export const Flower = ({ c, m = "#ffd34e", n = 6, ...p }: At & { c: string; m?: string; n?: number }) => (
   <g transform={at(p)}>{Array.from({ length: n }, (_, i) => <ellipse key={i} cy="-17" rx="11" ry="16" fill={c} transform={`rotate(${(360 / n) * i})`} />)}<circle r="9" fill={m} /></g>);
 const Stem = ({ h, c, k, leaf = "#4d8b57", bend = 14, n = 6, ...p }: At & { h: number; c: string; k: number; leaf?: string; bend?: number; n?: number }) => (
   <g transform={at(p)}><g className="d-sway" style={delay(k)}>

@@ -7,9 +7,11 @@ type Props = {
   items: Destination[];
   /** Đường dẫn đang mở, ví dụ từ usePathname() */
   current: string;
-  /** true: có tuyết và tất Giáng sinh. false: thanh trơn cho ngày thường. */
+  /** true: có tất Giáng sinh. false: thanh trơn cho ngày thường. */
   festive?: boolean;
   label?: string;
+  /** Đồ trang trí ngồi trên thanh, ví dụ <DockTop /> */
+  topper?: ReactNode;
 };
 const COLORS = ["#ff6056", "#ffdf69", "#61f9d7", "#ffa855", "#9ad0ff"];
 
@@ -25,17 +27,14 @@ function Stocking({ color }: { color: string }) {
 }
 
 /** Thanh điều hướng nổi. Chọn một mục thì chiếc tất của mục đó đung đưa dưới mái tuyết. */
-export function StockingDock({ items, current, festive = false, label = "Mục chính" }: Props) {
+export function StockingDock({ items, current, festive = false, label = "Mục chính", topper }: Props) {
   const active = items.findIndex((x) => x.href === current);
   const [swing, setSwing] = useState(0);
   const last = useRef(current);
   useEffect(() => { if (last.current !== current) { last.current = current; setSwing((n) => n + 1); } }, [current]);
   return (
     <nav className={festive ? "dock festive" : "dock"} aria-label={label} style={{ "--n": items.length, "--i": active } as CSSProperties}>
-      {festive && (
-        <svg className="snowcap" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 13C0 9 2 7 6 7Q40 0 74 7Q120 -3 166 7Q202 0 239 7Q282 -2 326 7Q360 1 394 7C398 7 400 9 400 13C397 22 369 22 366 13C361 26 325 26 320 13C317 21 293 21 290 13C285 27 243 27 238 13C234 23 204 23 200 13C197 20 175 20 172 13C167 26 129 26 124 13C120 22 92 22 88 13C83 25 43 25 38 13C34 21 4 21 0 13Z" fill="#fff" />
-        </svg>)}
+      {topper}
       {active >= 0 && <span className="dock-pill" />}
       <ul>
         {items.map((x, i) => {

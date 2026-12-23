@@ -28,20 +28,3 @@ export function Garland({ theme }: { theme: Theme }) {
     </svg>
   );
 }
-
-const SHAPE: Partial<Record<Theme, string>> = {
-  noel: "M0-5A5 5 0 1 1 0 5 5 5 0 1 1 0-5Z", nammoi: "M-3-6H3V6H-3Z", tet: "M0-8C7-4 6 5 0 8-6 5-7-4 0-8Z",
-  valentine: HEART, kyniem: HEART, hoa: "M0-8C7-4 6 5 0 8-6 5-7-4 0-8Z", sinhnhat: "M-3-6H3V6H-3Z",
-};
-export function Falling({ theme }: { theme: Theme }) {
-  const d = SHAPE[theme];
-  if (!d) return null;
-  return (
-    <div className="falling" aria-hidden="true">
-      {Array.from({ length: 18 }, (_, i) => (
-        <svg key={i} viewBox="-10 -12 20 24" style={{ left: `${(i * 37 + 5) % 100}%`, width: 8 + ((i * 7) % 9), animationDuration: `${11 + ((i * 5) % 9)}s`, animationDelay: `${-((i * 13) % 20)}s` }}>
-          <path d={d} fill={theme === "noel" ? "#fff" : `var(--o${(i % 3) + 1})`} />
-        </svg>))}
-    </div>
-  );
-}

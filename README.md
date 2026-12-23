@@ -40,7 +40,7 @@ Mở http://localhost:3000. Khi chưa nối Supabase, web chạy **chế độ d
 
 ## Stocking Dock
 
-Thanh điều hướng ở `components/StockingDock.tsx`, phần kiểu nằm ở mục "Stocking Dock" trong `app/globals.css`. Không cần thư viện thêm. Tuyết và tất chỉ hiện khi `festive` là `true`; web này chỉ bật ở giao diện Noel:
+Thanh điều hướng ở `components/StockingDock.tsx`, phần kiểu nằm ở mục "Stocking Dock" trong `app/globals.css`. Không cần thư viện thêm. Tất chỉ hiện khi `festive` là `true`, đồ trang trí trên nóc truyền qua `topper` (xem `components/DockTop.tsx`); web này chỉ bật ở giao diện Noel:
 
 ```tsx
 import { usePathname } from "next/navigation";
@@ -67,3 +67,9 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 
 - Chạy `supabase/thu.sql` rồi `supabase/thu-hen-gio.sql` (project DailyLove đã chạy rồi).
 - Tới giờ, Supabase tự gọi `/api/thu-den` để báo người nhận. Đổi tên miền web thì sửa địa chỉ trong hàm `private.send_due_letters`.
+
+## Hiệu ứng theo chủ đề
+
+- `lib/weather.ts` vẽ tuyết, cánh hoa, giấy, tim và các trò của nút ở góc trên phải. Tên nút nằm trong `actions`.
+- Tuyết Noel dày dần: đầy sau khoảng 6 giờ không mở web (`FULL_AWAY`) hoặc hơn 3 phút đang mở (`FULL_OPEN`). Độ dày nhớ riêng trên từng máy.
+- Xe dọn tuyết và mèo: `components/Weather.tsx`.

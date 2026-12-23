@@ -192,7 +192,7 @@ html:has(.viewer[open]){overflow:hidden}
 .thumbs button svg{width:26px;height:26px;padding:3px;border-radius:50%;background:#000b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}.thumbs button:focus-visible{outline-offset:-4px}
 progress{display:block;width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--soft);accent-color:var(--accent);appearance:none}progress::-webkit-progress-bar{background:var(--soft)}progress::-webkit-progress-value{background:var(--accent);border-radius:99px;transition:width var(--mid) var(--ease)}progress::-moz-progress-bar{background:var(--accent)}
 /* ---------- Stocking Dock ---------- */
-body:has(.dock):after{content:"";position:fixed;z-index:19;inset:auto 0 0;height:170px;pointer-events:none;background:linear-gradient(transparent,var(--bg) 58%)}
+body:has(.dock):after{content:"";position:fixed;z-index:19;inset:auto 0 0;height:192px;pointer-events:none;background:linear-gradient(transparent,var(--bg) 58%)}
 .dock{position:fixed;z-index:20;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));translate:-50% 0;width:min(calc(100vw - 24px),440px);padding:6px;border-radius:17px;background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 0 0 1px var(--hair),0 12px 34px #0000002e}
 .dock ul{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px}
 .dock a{position:relative;display:grid;justify-items:center;gap:3px;padding:11px 6px 7px;border-radius:12px;font-size:.875rem;font-weight:700;line-height:1.3;text-decoration:none;transition:color .35s}
@@ -202,8 +202,10 @@ body:has(.dock):after{content:"";position:fixed;z-index:19;inset:auto 0 0;height
 .dock a[aria-current]{color:var(--on)}.dock a:focus-visible{outline-offset:-3px;outline-color:currentColor}
 .festive{bottom:calc(58px + env(safe-area-inset-bottom));background:#162925;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 12px 34px #15272040}
 .dock.festive a:focus-visible{outline-color:#fff}.festive .dock-pill{background:#ff6056}.festive a[aria-current]{color:#152720}
-.snowcap{position:absolute;z-index:1;left:-5px;top:-13px;width:calc(100% + 10px);height:28px;pointer-events:none;transform-origin:50% 100%;animation:settle 2000ms var(--ease) 1}
-@keyframes settle{from{transform:translateY(-14px) scaleY(.4);opacity:0}45%{transform:scaleY(1.2);opacity:1}}
+.dock-top{position:absolute;z-index:1;left:-6px;bottom:100%;width:calc(100% + 12px);translate:0 25%;pointer-events:none;overflow:visible;animation:settle 2000ms var(--ease) 1}
+@keyframes settle{from{transform:translateY(-14px);opacity:0}}
+.dock-snow{transform-origin:0 60px;transform:scaleY(calc(.82 + var(--snow,0)*.42))}
+.dock-float{animation-duration:4s}.cat-nap{transform-origin:375px 60px;animation:nap 3.4s ease-in-out infinite alternate}@keyframes nap{to{transform:scaleY(1.06)}}.zzz{animation:zzz 3s ease-in-out infinite}@keyframes zzz{0%,100%{opacity:0;transform:translateY(5px)}50%{opacity:.9;transform:none}}
 .stocking{position:absolute;top:calc(100% + 2px);left:50%;margin-left:-15px;line-height:0;transform-origin:50% 0}
 .stocking.go{animation:swing 2600ms ease-in-out 1}.stocking.nudge{animation:swing 1700ms ease-in-out 120ms 1;--a:.32}
 .stocking.go path:nth-of-type(3){animation:toe 860ms 1}
@@ -213,9 +215,18 @@ body:has(.dock):after{content:"";position:fixed;z-index:19;inset:auto 0 0;height
 .garland{display:block;width:100%;height:96px}
 .sway{animation:sway 5s ease-in-out infinite alternate}.bulb{animation:glow 2s infinite alternate}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes glow{from{opacity:.6}to{opacity:1}}
-.falling{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
-.falling svg{position:absolute;top:-30px;opacity:.75;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(50px,calc(100vh + 60px)) rotate(300deg)}}
+/* Lớp hiệu ứng vẽ bằng canvas, xem lib/weather.ts */
+.sky,.front{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}.sky{z-index:-2}.front{z-index:21}
+.mover{position:fixed;z-index:22;left:0;bottom:0;width:clamp(150px,17vw,250px);pointer-events:none;visibility:hidden;will-change:transform}.mover svg{display:block;width:100%;overflow:visible}.mover.cat{width:clamp(110px,10vw,150px);bottom:2px}
+.wheel-turn{animation:turn .7s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}.beacon{animation:beacon .5s steps(2,jump-none) infinite}@keyframes beacon{from{fill:#ffc21f}to{fill:#ff4d2e}}
+.leg{transform-origin:0 0;animation:leg .7s ease-in-out infinite}@keyframes leg{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}.cat-tail{transform-origin:34px 76px;animation:d-tail 1.4s ease-in-out infinite alternate}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--s4)}.brand{min-width:0;overflow-wrap:anywhere}
+.play{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--s4) 0 var(--s3);border:0;border-radius:99px;background:color-mix(in srgb,var(--surface) 78%,transparent);font-weight:700;font-size:.9375rem;cursor:pointer;transition:transform var(--mid) var(--ease)}.play:active{transform:scale(.93)}.play svg{width:20px;height:20px;fill:var(--tint)}
+/* Trời đậm dần lên trên để bông tuyết nổi rõ */
+[data-theme=noel] .sky{background:linear-gradient(#7fb2d0,#a6cde1 38%,var(--bg) 74%)}
+/* Tuyết đọng trên nóc thẻ, dày dần theo --snow (0 tới 1) */
+[data-theme=noel] main :is(.card,.next,.mails,.gift-card){position:relative}
+[data-theme=noel] main :is(.card,.next,.mails,.gift-card):before{content:"";position:absolute;bottom:calc(100% - 7px);left:9px;right:9px;height:25px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%2030%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2030C2%2014%2014%2013%2030%2014%2048%204%2074%203%2098%209c20-9%2048-8%2066-1%2022-7%2046-6%2064%202%2024-9%2052-8%2072-1%2018-6%2038-4%2052%204%2020-3%2044%200%2048%2017Z%22%20fill%3D%22%23c5dae6%22%2F%3E%3Cpath%20d%3D%22M0%2030C3%2018%2016%2017%2032%2018%2050%208%2076%207%20100%2013c20-9%2046-8%2064-1%2022-7%2044-6%2062%202%2024-9%2050-8%2072-1%2018-6%2036-4%2050%204%2020-3%2048%201%2052%2013Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E") 0 0/100% 100% no-repeat;transform:scaleY(var(--snow,0));transform-origin:50% 100%;opacity:min(1,var(--snow,0)*12);pointer-events:none}
 /* ---------- Cảnh hai bên, chỉ khi lề đủ rộng ---------- */
 .sides{display:none}
 @media(min-width:1280px){.sides{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;animation:fade .8s}
@@ -231,4 +242,4 @@ body:has(.dock):after{inset-inline:calc((100vw - 1040px)/2 + 12px)}}
 @keyframes d-flame{from{transform:scaleY(.88)}to{transform:scaleY(1.1)}}@keyframes d-tail{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}@keyframes d-eyes{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 @keyframes d-burst{0%{transform:scale(.2);opacity:0}25%,70%{transform:scale(1);opacity:1}100%{transform:scale(1.12);opacity:0}}
 @media(min-width:860px){.home{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--s7);align-items:center}main{gap:var(--s7)}.hang{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
-@media(prefers-reduced-motion:reduce){*,*:before,::backdrop{animation:none!important;transition:none!important}.falling{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,::backdrop{animation:none!important;transition:none!important}}

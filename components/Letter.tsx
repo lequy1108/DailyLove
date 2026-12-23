@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "./Shell";
-import { Falling, Garland } from "./Garland";
+import { Garland } from "./Garland";
 import { Pine, SideDecor } from "./SideDecor";
+import { Weather } from "./Weather";
 import { store, errorText } from "@/lib/store";
 import { notify } from "@/lib/push";
 import { showTime } from "@/lib/dates";
@@ -64,7 +65,7 @@ export function LetterDialog({ letter, onClose, preview, quick }: { letter: Pick
   }, [read]);
   return (
     <dialog ref={dlg} className="letter" aria-label={`Thư của ${nameOf(settings, letter.author)}`} onClose={onClose}>
-      <Garland theme={theme} /><Falling theme={theme === "thuong" ? "kyniem" : theme} /><SideDecor theme={theme} />
+      <Garland theme={theme} /><Weather only="sky" theme={theme === "thuong" ? "kyniem" : theme} /><SideDecor theme={theme} />
       {!read && <button type="button" className="unbox" aria-label="Mở nhanh" onClick={() => setRead(true)}><svg viewBox="-170 -300 340 340" aria-hidden="true"><g className="gift-open"><Box /></g>
         {Array.from({ length: 16 }, (_, i) => <g key={i} transform={`translate(0 -96) rotate(${i * 11 - 82})`}><path className="gift-heart" style={{ animationDelay: `${0.95 + (i % 5) * 0.07}s` }} d={HEART} fill={`var(--o${(i % 3) + 1})`} /></g>)}</svg></button>}
       {read && (

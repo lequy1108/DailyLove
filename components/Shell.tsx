@@ -7,8 +7,10 @@ import { disablePush, syncPush } from "@/lib/push";
 import { themeFor, todayVN, type Theme } from "@/lib/dates";
 import type { Settings, Slot } from "@/lib/types";
 import type { AppIcon } from "@/lib/icons";
-import { Falling, Garland } from "./Garland";
+import { DockTop } from "./DockTop";
+import { Garland } from "./Garland";
 import { SideDecor } from "./SideDecor";
+import { PlayButton, Weather } from "./Weather";
 import { StockingDock, destinations } from "./StockingDock";
 
 type Ctx = { icon: AppIcon; me: Slot; settings: Settings; setSettings(s: Settings): void; today: string; theme: Theme; preview: Theme | ""; setPreview(t: Theme | ""): void; signOut(): void };
@@ -52,13 +54,13 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   return (
     <>
-      <SideDecor theme={theme} /><Garland theme={theme} /><Falling theme={theme} />
+      <SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} />
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
-          <header className="top"><Link href="/" className="brand">{settings.siteName}</Link></header>
+          <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><PlayButton theme={theme} /></header>
           {/* Tất và tuyết chỉ dành cho Noel */}
-          <StockingDock items={destinations} current={path} festive={theme === "noel"} />
+          <StockingDock items={destinations} current={path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} />
           {store.demo && <p className="demo">Đang dùng thử: dữ liệu chỉ lưu trong trình duyệt này. Đổi vai ở mục Cài đặt.</p>}
           <main id="noi-dung" tabIndex={-1} key={path}>{children}</main>
         </C.Provider>
