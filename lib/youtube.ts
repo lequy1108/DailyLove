@@ -12,7 +12,7 @@ export function parseLink(raw: string): Pick<Track, "kind" | "id"> | null {
 }
 export const linkOf = (t: Track) => (t.kind === "list" ? `https://www.youtube.com/playlist?list=${t.id}` : `https://www.youtube.com/watch?v=${t.id}`);
 
-export interface Player { playVideo(): void; pauseVideo(): void; setVolume(n: number): void; getVideoData?(): { title?: string }; getPlaylist?(): string[] | null; destroy(): void }
+export interface Player { playVideo(): void; pauseVideo(): void; setVolume(n: number): void; seekTo(s: number, ahead: boolean): void; getPlayerState(): number; getVideoData?(): { title?: string; video_id?: string }; loadVideoById(id: string): void; cueVideoById(id: string): void; loadPlaylist(o: object): void; cuePlaylist(o: object): void; nextVideo(): void; previousVideo(): void; playVideoAt(i: number): void; setShuffle(on: boolean): void; getPlaylist?(): string[] | null; getPlaylistIndex?(): number; destroy(): void }
 type Api = { Player: new (el: HTMLElement, o: object) => Player };
 let loading: Promise<Api> | null = null;
 export function loadApi() {

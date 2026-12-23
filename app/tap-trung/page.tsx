@@ -10,16 +10,17 @@ import { themes, type Theme } from "@/lib/dates";
 import { music } from "@/lib/music";
 import { clock, phaseName, pomo, type Phase } from "@/lib/pomodoro";
 import { linkOf, parseLink } from "@/lib/youtube";
+import { step as pickNext } from "@/lib/queue";
 import { nameOf, type Focus, type Track } from "@/lib/types";
 
 const MAX: Record<Phase, number> = { focus: 180, short: 60, long: 60 };
 const vnDay = (iso: string | number) => new Date((typeof iso === "number" ? iso : Date.parse(iso)) + 7 * 36e5).toISOString().slice(0, 10);
-type Pref = { src: string; rest: boolean; volume: number };
+type Pref = { src: string; rest: boolean; volume: number; shuffle: boolean; one: boolean };
 
 export default function PomodoroPage() {
   const { me, settings, setSettings, theme, today } = useApp(), p = useSyncExternalStore(pomo.subscribe, pomo.get, pomo.server);
   const other = me === "a" ? "b" : "a", tracks = useMemo(() => (settings.tracks ?? []).filter((t) => t.by === me), [settings.tracks, me]) /* mỗi người một tủ nhạc */;
-  const [pref, setPrefState] = useState<Pref>({ src: "nen", rest: true, volume: 60 }), [ready, setReady] = useState(false);
+  const [pref, setPrefState] = useState<Pref>({ src: "nen", rest: true, volume: 60, shuffle: false, one: false }), [ready, setReady] = useState(false);
   const [list, setList] = useState<Focus[]>([]), [link, setLink] = useState(""), [msg, setMsg] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   useEffect(() => { try { setPrefState((o) => ({ ...o, ...JSON.parse(localStorage.getItem("pomodoro-nhac") ?? "{}") })); } catch {} setReady(true); }, []);
   const setPref = (x: Partial<Pref>) => setPrefState((o) => { const n = { ...o, ...x }; try { localStorage.setItem("pomodoro-nhac", JSON.stringify(n)); } catch {} return n; });
@@ -29,6 +30,9 @@ export default function PomodoroPage() {
   const playing = ready && p.running && (p.phase === "focus" || !pref.rest);
   useEffect(() => { if (playing && tune) return music.hold(pref.src in themes ? (pref.src as Theme) : undefined); }, [playing, tune, pref.src]);
   useEffect(() => { if (track) return music.mute(); }, [track]); // tránh hai nguồn nhạc chồng lên nhau
+
+  const order = useRef<string[]>([]), [turn, setTurn] = useState(0);
+  const jump = (dir: 1 | -1) => { if (!track) return; const n = pickNext(order.current, tracks.map((t) => t.id), track.id, dir, pref.shuffle); order.current = n.order; setPref({ src: `yt:${n.id}` }); setTurn((x) => x + 1); };
 
   const change = async (f: (l: Track[]) => Track[]) => { const now = await store.getSettings(), next = { ...now, tracks: f(now.tracks ?? []) }; await store.saveSettings(next); setSettings(next); }; // lấy bản mới nhất trước để không ghi đè của người kia
   const run = async (f: () => Promise<void>) => { setBusy(true); setErr(""); setMsg(""); try { await f(); } catch (e) { setErr(errorText(e)); } setBusy(false); };
@@ -86,7 +90,7 @@ export default function PomodoroPage() {
           <h2>Nhạc</h2>
           <Select label="Nghe gì khi tập trung" value={track || pref.src in themes || pref.src === "tat" ? pref.src : "nen"} onChange={(src) => setPref({ src })}
             options={[{ value: "nen", label: "Nhạc theo chủ đề hôm nay" }, { value: "tat", label: "Không nhạc" }, ...tracks.map((t) => ({ value: `yt:${t.id}`, label: t.title })), ...Object.entries(themes).map(([value, l]) => ({ value, label: `Nhạc ${l}`, swatch: value }))]} />
-          {track && <><YouTube key={track.id} track={track} play={playing} volume={pref.volume} onTitle={onTitle} />
+          {track && <><YouTube track={track} turn={turn} count={tracks.length} play={playing} volume={pref.volume} shuffle={pref.shuffle} one={pref.one} onShuffle={() => { order.current = []; setPref({ shuffle: !pref.shuffle }); }} onOne={() => setPref({ one: !pref.one })} onStep={jump} onTitle={onTitle} />
             <label className="range">Âm lượng<input type="range" min={0} max={100} value={pref.volume} style={{ "--v": `${pref.volume}%` } as CSSProperties} onChange={(e) => setPref({ volume: Number(e.target.value) })} /></label></>}
           <label className="switch"><span>Tạm dừng nhạc khi nghỉ</span><input type="checkbox" role="switch" checked={pref.rest} onChange={(e) => setPref({ rest: e.target.checked })} /></label>
           <form className="stack addlink" onSubmit={add}><label>Dán link YouTube hoặc YouTube Music<input value={link} inputMode="url" placeholder="https://music.youtube.com/playlist?list=…" onChange={(e) => { setLink(e.target.value); setErr(""); }} /></label>
@@ -94,7 +98,7 @@ export default function PomodoroPage() {
           {err && <p className="err" role="alert">{err}</p>}
           {tracks.length > 0 && <ul className="shelf">{tracks.map((t) => <li key={t.id}><button type="button" className="shelf-pick" aria-pressed={track?.id === t.id} onClick={() => setPref({ src: `yt:${t.id}` })}><b>{t.title}</b><small>{t.kind === "list" ? "Playlist" : "Bài hát"}</small></button>
             <a className="round" href={linkOf(t)} target="_blank" rel="noreferrer" aria-label={`Mở ${t.title} trên YouTube`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3" /></svg></a>
-            <ConfirmButton className="text" disabled={busy} title="Bỏ khỏi tủ nhạc?" text="Muốn nghe lại thì bạn dán link thêm lần nữa." action="Bỏ" onConfirm={() => run(async () => { await change((l) => l.filter((x) => x.id !== t.id || x.by !== me)); })}>Bỏ</ConfirmButton></li>)}</ul>}
+            <ConfirmButton className="text" disabled={busy} title="Bỏ khỏi tủ nhạc?" text="Muốn nghe lại thì bạn dán link thêm lần nữa." action="Bỏ" onConfirm={() => run(async () => { if (track?.id === t.id && tracks.length > 1) jump(1); await change((l) => l.filter((x) => x.id !== t.id || x.by !== me)); })}>Bỏ</ConfirmButton></li>)}</ul>}
         </section>
 
         <section className="card stack">

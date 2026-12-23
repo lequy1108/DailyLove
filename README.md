@@ -90,4 +90,5 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - Chạy `supabase/pomodoro.sql` (project DailyLove đã chạy rồi). Đồng hồ ở `lib/pomodoro.ts`, trang ở `app/tap-trung/page.tsx`.
 - Tủ nhạc riêng của từng người, lưu trong phần cài đặt (`tracks`, lọc theo `by`). Dán được link video, playlist của YouTube và YouTube Music, playlist phải để Công khai hoặc Không công khai.
 - Chỉnh giờ ngay trên đồng hồ: nút trừ, cộng hoặc bấm vào số để nhập (tập trung tối đa 180 phút, nghỉ tối đa 60 phút).
+- Tủ nhạc phát như một danh sách: hết bài sang bài kế, hết tủ quay lại đầu, có xáo trộn, lặp một bài, lùi và sang bài (`lib/queue.ts`, `components/YouTube.tsx`). Mục là playlist thì phát hết playlist mới sang mục sau.
 - Trình phát YouTube phải luôn hiện trên trang, không được ẩn hay chỉ lấy tiếng, theo chính sách của YouTube.
