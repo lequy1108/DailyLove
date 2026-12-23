@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useApp } from "@/components/Shell";
 import { Hang } from "@/components/Hang";
 import { Viewer } from "@/components/Viewer";
@@ -23,7 +24,7 @@ export default function Album() {
   photos?.slice(0, show).forEach((p) => { const k = p.taken_on.slice(0, 7); months.set(k, [...(months.get(k) ?? []), p]); });
   return (
     <>
-      <div className="head"><h1>Ảnh của hai đứa</h1><UploadDialog me={me} today={today} onDone={load} /></div>
+      <div className="head"><h1>Ảnh của hai đứa</h1><div className="actions"><Link className="btn soft" href="/anh/photobooth">Photobooth</Link><UploadDialog me={me} today={today} onDone={load} /></div></div>
       {err && <p className="err" role="alert">{err}</p>}
       {photos?.length === 0 && <div className="card blank"><p>Chưa có tấm nào. Kéo vài ảnh hai đứa thích nhất vào trang này để treo lên trước nhé.</p></div>}
       {[...months].map(([m, list]) => <section key={m}><h2>Tháng {Number(m.slice(5))}, {m.slice(0, 4)}</h2><Hang photos={list} album={photos!} onChanged={load} onDeleted={load} /></section>)}

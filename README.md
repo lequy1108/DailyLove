@@ -79,3 +79,8 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - Tám bản không lời trong `public/nhac`, tên tệp trùng tên chủ đề. Muốn đổi bản nào thì thay tệp `.mp3` cùng tên.
 - Noel (Silent Night), Năm mới (Auld Lang Syne), Sinh nhật (Happy Birthday) và Valentine (Canon của Pachelbel) dùng giai điệu đã thuộc về công chúng, phối mới. Bốn bản còn lại là giai điệu viết riêng.
 - Mặc định tắt, mỗi máy nhớ lựa chọn riêng. Khi mở thư, nhạc tự phát rồi dừng lúc gấp thư.
+
+## Photobooth
+
+- Trang `app/anh/photobooth/page.tsx`, phần ghép ảnh ở `lib/booth.ts` (kiểu ghép, bộ lọc màu, khung).
+- Khung lấy luôn hình trang trí của từng chủ đề. Camera chỉ mở khi bấm nút, tự tắt khi chụp xong hoặc rời trang, và chỉ chạy trên https hoặc localhost.

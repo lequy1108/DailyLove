@@ -61,7 +61,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
           <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><span className="top-do"><MusicButton theme={theme} /><PlayButton theme={theme} /></span></header>
           {/* Tất và tuyết chỉ dành cho Noel */}
-          <StockingDock items={destinations} current={path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} />
+          <StockingDock items={destinations} current={path.startsWith("/anh") ? "/anh" : path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} />
           {store.demo && <p className="demo">Đang dùng thử: dữ liệu chỉ lưu trong trình duyệt này. Đổi vai ở mục Cài đặt.</p>}
           <main id="noi-dung" tabIndex={-1} key={path}>{children}</main>
         </C.Provider>
