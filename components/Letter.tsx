@@ -4,6 +4,7 @@ import { useApp } from "./Shell";
 import { Garland } from "./Garland";
 import { Pine, SideDecor } from "./SideDecor";
 import { Weather } from "./Weather";
+import { music } from "@/lib/music";
 import { store, errorText } from "@/lib/store";
 import { notify } from "@/lib/push";
 import { showTime } from "@/lib/dates";
@@ -50,6 +51,7 @@ export function GiftArea() {
 /** Mở quà rồi hiện thư. `preview`: người viết xem thử, không đánh dấu đã đọc. `quick`: đọc lại, bỏ qua cảnh mở hộp. */
 export function LetterDialog({ letter, onClose, preview, quick }: { letter: Pick<Letter, "author" | "body" | "open_at"> & Partial<Letter>; onClose(): void; preview?: boolean; quick?: boolean }) {
   const { settings, me, theme } = useApp(), dlg = useRef<HTMLDialogElement>(null), paper = useRef<HTMLElement>(null), [read, setRead] = useState(!!quick);
+  useEffect(() => music.hold(), []); // cú bấm mở quà cho phép phát nhạc luôn
   useEffect(() => {
     if (!dlg.current?.open) dlg.current?.showModal();
     if (quick) return;

@@ -152,7 +152,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   };
   const drive = (dt: number) => {
     if (!plow || !mover) return;
-    const cat = theme === "thuong", p = plow, span = w + p.w * 2.1; p.x += (dt * span) / (cat ? 8 : 6);
+    const cat = theme === "thuong", p = plow, span = w + p.w * 2.1; p.x += (dt * span) / (cat ? 9 : 11); // số giây chạy hết màn hình
     const nose = p.x, back = nose - p.w; // p.x là mũi lưỡi ủi
     mover.style.transform = `translate3d(${back}px,${cat ? 0 : Math.sin(t * 31) * 0.7}px,0)`;
     if (!cat) {

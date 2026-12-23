@@ -11,6 +11,7 @@ import { DockTop } from "./DockTop";
 import { Garland } from "./Garland";
 import { SideDecor } from "./SideDecor";
 import { PlayButton, Weather } from "./Weather";
+import { MusicButton } from "./MusicButton";
 import { StockingDock, destinations } from "./StockingDock";
 
 type Ctx = { icon: AppIcon; me: Slot; settings: Settings; setSettings(s: Settings): void; today: string; theme: Theme; preview: Theme | ""; setPreview(t: Theme | ""): void; signOut(): void };
@@ -58,7 +59,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
-          <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><PlayButton theme={theme} /></header>
+          <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><span className="top-do"><MusicButton theme={theme} /><PlayButton theme={theme} /></span></header>
           {/* Tất và tuyết chỉ dành cho Noel */}
           <StockingDock items={destinations} current={path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} />
           {store.demo && <p className="demo">Đang dùng thử: dữ liệu chỉ lưu trong trình duyệt này. Đổi vai ở mục Cài đặt.</p>}

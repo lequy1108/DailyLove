@@ -73,3 +73,9 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - `lib/weather.ts` vẽ tuyết, cánh hoa, giấy, tim và các trò của nút ở góc trên phải. Tên nút nằm trong `actions`.
 - Tuyết Noel dày dần: đầy sau khoảng 6 giờ không mở web (`FULL_AWAY`) hoặc hơn 3 phút đang mở (`FULL_OPEN`). Độ dày nhớ riêng trên từng máy.
 - Xe dọn tuyết và mèo: `components/Weather.tsx`.
+
+## Nhạc nền
+
+- Tám bản không lời trong `public/nhac`, tên tệp trùng tên chủ đề. Muốn đổi bản nào thì thay tệp `.mp3` cùng tên.
+- Noel (Silent Night), Năm mới (Auld Lang Syne), Sinh nhật (Happy Birthday) và Valentine (Canon của Pachelbel) dùng giai điệu đã thuộc về công chúng, phối mới. Bốn bản còn lại là giai điệu viết riêng.
+- Mặc định tắt, mỗi máy nhớ lựa chọn riêng. Khi mở thư, nhạc tự phát rồi dừng lúc gấp thư.
