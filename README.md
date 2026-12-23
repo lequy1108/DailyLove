@@ -88,7 +88,7 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 ## Làng tuyết (chủ đề Noel)
 
 - Nền vẽ ở `components/Scene.tsx`, màu theo giờ Việt Nam (sáng, ngày, chiều, đêm) nằm trong `globals.css`, phần "Làng tuyết".
-- `components/Frost.tsx`: để yên 20 giây thì băng mọc ở viền, chà để lau. Không chạy khi đang gõ chữ, mở thư, chụp ảnh hay phát YouTube.
+- `components/Frost.tsx`: để yên 30 giây thì băng phủ kín màn hình, chà để lau, chạm để làm nứt (cú chạm đó không bấm vào nút bên dưới). Không chạy khi đang gõ chữ, có hộp quà chờ mở, mở thư, chụp ảnh hay ở trang Tập trung.
 - `components/SnowPlay.tsx`: chạm người tuyết, cây, bóng đèn, nhà, ông già Noel; chạm chỗ trống thì ném cầu tuyết.
 - Sân tuyết ở `app/tuyet/page.tsx`, dữ liệu trong `supabase/san-tuyet.sql` (project DailyLove đã chạy rồi). Nét vẽ hiện 24 giờ, mỗi người đắp một món cho người tuyết mỗi ngày.
 - Tắt cảnh động trong Cài đặt, nhớ riêng từng máy.
