@@ -91,6 +91,7 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - `components/Frost.tsx`: để yên 30 giây thì băng phủ kín màn hình, chà để lau, chạm để làm nứt (cú chạm đó không bấm vào nút bên dưới). Không chạy khi đang gõ chữ, có hộp quà chờ mở, mở thư, chụp ảnh hay ở trang Tập trung.
 - `components/SnowPlay.tsx`: chạm người tuyết, cây, bóng đèn, nhà, ông già Noel; chạm chỗ trống thì ném cầu tuyết.
 - `components/SnowRoll.tsx`: tuyết đọng trên mép thẻ, kéo ngang thì cuộn thành cầu tuyết (vẽ ở `lib/roll.ts`), lăn khỏi mép thì rơi xuống nền. Thẻ hộp quà không áp dụng.
+- `components/PhotoSnow.tsx`: tuyết đậu trên ảnh treo dây, đầy sau khoảng 2 phút rưỡi thì gấu Bắc Cực ra rung dây cho rụng.
 - Sân tuyết ở `app/tuyet/page.tsx`, dữ liệu trong `supabase/san-tuyet.sql` (project DailyLove đã chạy rồi). Nét vẽ hiện 24 giờ, mỗi người đắp một món cho người tuyết mỗi ngày.
 - Tắt cảnh động trong Cài đặt, nhớ riêng từng máy.
 

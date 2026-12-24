@@ -15,7 +15,7 @@ export function MoreMenu({ path, onNews }: { path: string; onNews(on: boolean): 
   useEffect(() => { const id = setInterval(() => { if (!document.hidden) setTick((n) => n + 1); }, 60000); return () => clearInterval(id); }, []);
   const row = { tick, path, close, news }, here = (p: string) => (path === p ? "page" : undefined);
   return (
-    <ul ref={box} id="bang-them" popover="auto" className="pop more" aria-label="Thêm" onToggle={(e) => { if (e.newState === "open") setTick((n) => n + 1); }}>
+    <ul ref={box} id="bang-them" popover="auto" className="pop them" aria-label="Thêm" onToggle={(e) => { if (e.newState === "open") setTick((n) => n + 1); }}>
       <li><CaseRow {...row} /></li>
       {theme === "noel" && <li><YardRow {...row} /></li>}
       <li><Link href="/tap-trung" onClick={close} aria-current={here("/tap-trung")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.500 2M9 2.500h6" /></svg><span><b>Tập trung cùng nhau</b><small>Đồng hồ Pomodoro kèm nhạc</small></span></Link></li>
