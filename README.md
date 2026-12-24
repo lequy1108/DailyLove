@@ -94,6 +94,11 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - Sân tuyết ở `app/tuyet/page.tsx`, dữ liệu trong `supabase/san-tuyet.sql` (project DailyLove đã chạy rồi). Nét vẽ hiện 24 giờ, mỗi người đắp một món cho người tuyết mỗi ngày.
 - Tắt cảnh động trong Cài đặt, nhớ riêng từng máy.
 
+## Vụ án cho hai thám tử
+
+- Trang `app/vu-an/page.tsx`, dữ liệu trong `supabase/vu-an.sql` (project DailyLove đã chạy rồi). Người thứ nhất đọc dấu vết, người thứ hai lấy lời khai.
+- Kịch bản ở `lib/vu-an/nu-hon.ts`. **File này có toàn bộ lời giải**, đừng mở nếu còn muốn chơi. Thêm vụ mới thì viết một file cùng dạng rồi thêm vào `lib/vu-an/index.ts`.
+
 ## Tập trung cùng nhau (Pomodoro)
 
 - Chạy `supabase/pomodoro.sql` (project DailyLove đã chạy rồi). Đồng hồ ở `lib/pomodoro.ts`, trang ở `app/tap-trung/page.tsx`.

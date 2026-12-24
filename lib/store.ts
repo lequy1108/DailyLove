@@ -1,3 +1,4 @@
+import type { CaseNote } from "./vu-an/types";
 import { createClient } from "@supabase/supabase-js";
 import { defaults, type Confession, type Focus, type SnowDrawing, type SnowPart, type SnowSlot, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
@@ -15,6 +16,8 @@ export interface Store {
   saveSettings(s: Settings): Promise<void>;
   /** Các phiên tập trung trong 8 ngày gần nhất */
   focus(): Promise<Focus[]>;
+  caseNotes(id: string): Promise<Partial<Record<Slot, CaseNote>>>;
+  saveCase(me: Slot, id: string, n: CaseNote): Promise<void>;
   drawings(): Promise<SnowDrawing[]>;
   addDrawing(me: Slot, strokes: number[][]): Promise<void>;
   clearDrawings(me: Slot): Promise<void>;
@@ -69,6 +72,8 @@ function supabaseStore(url: string, key: string): Store {
     async getSettings() { return { ...defaults, ...(must(await db.from("settings").select("data").single())!.data as object) }; },
     async saveSettings(s) { must(await db.from("settings").update({ data: s }).eq("id", 1)); },
     async focus() { return must(await db.from("focus_sessions").select("id,author,minutes,done_at").gte("done_at", new Date(Date.now() - 8 * 864e5).toISOString())) as Focus[]; },
+    async caseNotes(id) { const l = must(await db.from("case_notes").select("author,data").eq("case_id", id)) as { author: Slot; data: CaseNote }[]; return Object.fromEntries(l.map((r) => [r.author, r.data])); },
+    async saveCase(me, id, n) { must(await db.from("case_notes").upsert({ case_id: id, author: me, data: n }, { onConflict: "case_id,author" })); },
     async drawings() { return must(await db.from("snow_drawings").select("id,author,strokes,created_at").gte("created_at", new Date(Date.now() - 24 * 36e5).toISOString()).order("created_at")) as SnowDrawing[]; },
     async addDrawing(me, strokes) { must(await db.from("snow_drawings").insert({ author: me, strokes })); await db.from("snow_drawings").delete().eq("author", me).lt("created_at", new Date(Date.now() - 48 * 36e5).toISOString()); },
     async clearDrawings(me) { must(await db.from("snow_drawings").delete().eq("author", me)); },
@@ -133,7 +138,7 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; focus?: Focus[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -166,6 +171,8 @@ function demoStore(): Store {
     getSettings: async () => ({ ...defaults, ...(await read()).settings }),
     saveSettings: (s) => edit((x) => { x.settings = s; }),
     focus: async () => (await read()).focus ?? [],
+    caseNotes: async (id) => ((await read()).cases ?? {})[id] ?? {},
+    saveCase: (me, id, n) => edit((x) => { ((x.cases ??= {})[id] ??= {})[me] = n; }),
     drawings: async () => ((await read()).drawings ?? []).filter((d) => Date.parse(d.created_at) > Date.now() - 24 * 36e5),
     addDrawing: (me, strokes) => edit((x) => { (x.drawings ??= []).push({ ...stamp(), author: me, strokes }); }),
     clearDrawings: (me) => edit((x) => { x.drawings = x.drawings?.filter((d) => d.author !== me); }),

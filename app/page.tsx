@@ -6,6 +6,7 @@ import { HeroArt } from "@/components/SideDecor";
 import { Hang } from "@/components/Hang";
 import { GiftArea } from "@/components/Letter";
 import { YardCard } from "@/components/YardCard";
+import { CaseCard } from "@/components/CaseCard";
 import { PushInvite } from "@/components/PushCard";
 import { store, errorText } from "@/lib/store";
 import { daysBetween, showDate, upcoming } from "@/lib/dates";
@@ -36,6 +37,7 @@ export default function Home() {
       </div>
       <Link className="card focus-link" href="/tap-trung"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.500 2M9 2.500h6" /></svg><span><b>Tập trung cùng nhau</b><small>Đồng hồ Pomodoro kèm nhạc</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>
       {theme === "noel" && <YardCard />}
+      <CaseCard />
       <PushInvite />
       {err && <p className="err" role="alert">{err}</p>}
       {waiting > 0 && <Link className="notice" href="/thu-toi"><span>{nameOf(s, me === "a" ? "b" : "a")} có {waiting} lời thú tội đang chờ bạn phán xử</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>}
