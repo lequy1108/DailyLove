@@ -37,7 +37,7 @@ export function Frost() {
     };
     const haze = document.createElement("canvas"); haze.width = haze.height = 64; { const q = haze.getContext("2d")!, d = q.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, "#eaf5fc"); d.addColorStop(0.5, "#eaf5fc88"); d.addColorStop(1, "#eaf5fc00"); q.fillStyle = d; q.fillRect(0, 0, 64, 64); }
     const size = () => { const nw = innerWidth, nh = c.clientHeight || innerHeight; if (nw === w && nh === h) return; w = nw; h = nh; const k = Math.min(devicePixelRatio || 1, 1.5); c.width = Math.round(w * k); c.height = Math.round(h * k); g.setTransform(k, 0, 0, k, 0, 0); g.lineCap = "round"; state = "trong"; };
-    const busy = () => document.hidden || !!document.querySelector('dialog[open],.yt-box,.ring,.gift-card,.case,.bear[class*=" "],video,textarea:focus,input:focus');
+    const busy = () => document.hidden || "gau" in document.documentElement.dataset || !!document.querySelector('dialog[open],.yt-box,.ring,.gift-card,.case,.bear[class*=" "],video,textarea:focus,input:focus');
     const grow = (now: number) => {
       if (last && now - last < 48) { raf = requestAnimationFrame(grow); return; } // 20 hình mỗi giây là đủ mượt
       p += last ? Math.min(0.1, (now - last) / 1000) / GROW : 0; last = now;

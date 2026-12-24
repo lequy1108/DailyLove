@@ -1,5 +1,5 @@
 import type { Theme } from "./dates";
-import type { Shot } from "./scene";
+import { ground, type Shot } from "./scene";
 import { drawRoll } from "./roll";
 
 /** Hiệu ứng theo chủ đề, vẽ bằng canvas: thứ rơi trên trời (nằm sau nội dung), lớp tuyết ở đáy và các trò bấm nút (nằm trước). */
@@ -252,13 +252,14 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   }
   const onSize = () => { size(); if (reduced) frame(); };
   const onSee = () => { cancelAnimationFrame(raf); last = 0; if (document.hidden) save(); else raf = requestAnimationFrame(frame); };
+  if (snowy) ground.at = (x) => col[Math.max(0, Math.min(col.length - 1, Math.round(x / STEP)))] ?? 0;
   size(); caps(depth); raf = requestAnimationFrame(frame);
   addEventListener("resize", onSize); document.addEventListener("visibilitychange", onSee); addEventListener("pagehide", save);
   return {
     act, shot,
     stop() {
       cancelAnimationFrame(raf); save(); removeEventListener("resize", onSize); document.removeEventListener("visibilitychange", onSee); removeEventListener("pagehide", save);
-      if (mover) mover.style.visibility = "hidden"; if (snowy) document.documentElement.style.removeProperty("--snow");
+      if (mover) mover.style.visibility = "hidden"; if (snowy) { ground.at = () => 0; document.documentElement.style.removeProperty("--snow"); }
     },
   };
 }

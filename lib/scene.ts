@@ -6,6 +6,9 @@ const bus = typeof window === "undefined" ? null : new EventTarget();
 export const shoot = (d: Shot) => { bus?.dispatchEvent(new CustomEvent("ban", { detail: d })); };
 export const onShot = (f: (s: Shot) => void) => { const g = (e: Event) => f((e as CustomEvent<Shot>).detail); bus?.addEventListener("ban", g); return () => bus?.removeEventListener("ban", g); };
 
+/** Độ cao mặt tuyết ở đáy màn hình tại hoành độ x, do lib/weather.ts cập nhật */
+export const ground = { at: (_x: number) => 0 };
+
 /** Trời theo giờ Việt Nam */
 export type Sky = "sang" | "ngay" | "chieu" | "dem";
 export function skyNow(ms = Date.now()): Sky { const h = (ms / 36e5 + 7) % 24; return h >= 5 && h < 6.5 ? "sang" : h >= 6.5 && h < 16.5 ? "ngay" : h >= 16.5 && h < 18 ? "chieu" : "dem"; }

@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useRef, type RefObject } from "react";
-import { shoot, useLively } from "@/lib/scene";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { PolarBear } from "./PolarBear";
+import { ground, shoot, useLively } from "@/lib/scene";
 
 /** Mảng tuyết đậu trên mép một tấm ảnh. Độ dày lấy từ --pile (0 tới 1) đặt trên <li>. */
 export function Drift({ seed }: { seed: number }) {
@@ -14,59 +16,61 @@ export function Drift({ seed }: { seed: number }) {
   return <svg className="drift" viewBox="0 0 200 42" preserveAspectRatio="none" aria-hidden="true"><path className="under" d={d} transform="translate(0 2.500)" /><path d={d} /></svg>;
 }
 
-const Bear = () => (
-  <svg viewBox="0 0 200 300" aria-hidden="true">
-    <ellipse cx="100" cy="292" rx="70" ry="7" fill="#23405c" opacity=".16" />
-    <g className="b-all">
-      <g className="b-foot"><path d="M50 262q0-22 26-22t24 24q2 26-26 26-30 0-24-28Z" fill="#e3edf3" stroke="#bccfdb" strokeWidth="3" /><path d="M60 280v7M70 282v7M80 281v7" stroke="#8fa6b5" strokeWidth="3" strokeLinecap="round" /></g>
-      <g className="b-foot two"><path d="M100 264q-2-24 24-24t26 22q6 28-24 28-28 0-26-26Z" fill="#e3edf3" stroke="#bccfdb" strokeWidth="3" /><path d="M120 281v7M130 282v7M140 280v7" stroke="#8fa6b5" strokeWidth="3" strokeLinecap="round" /></g>
-      <path d="M100 116c44 0 62 44 62 90 0 44-24 66-62 66s-62-22-62-66c0-46 18-90 62-90Z" fill="#f8fbfd" stroke="#bccfdb" strokeWidth="3" /><path d="M100 160c26 0 38 24 38 50 0 28-14 46-38 46s-38-18-38-46c0-26 12-50 38-50Z" fill="#fff" /><circle cx="100" cy="226" r="3" fill="#c4d5e0" />
-      <g className="b-arm"><path d="M44 142q16-10 26 4 8 40-6 82-6 14-20 8-14-8-12-24 0-46 12-70Z" fill="#f1f7fa" stroke="#bccfdb" strokeWidth="3" /><path d="M40 222v8M49 225v8M58 223v7" stroke="#8fa6b5" strokeWidth="3" strokeLinecap="round" /></g>
-      <g className="b-arm right"><path d="M156 142q-16-10-26 4-8 40 6 82 6 14 20 8 14-8 12-24 0-46-12-70Z" fill="#f1f7fa" stroke="#bccfdb" strokeWidth="3" /><path d="M160 222v8M151 225v8M142 223v7" stroke="#8fa6b5" strokeWidth="3" strokeLinecap="round" /></g>
-      <path d="M58 136q42 26 84 0l6 16q-46 28-96 0Z" fill="#ff6056" /><path d="M118 152l22-4 8 44-22 5Z" fill="#e2463d" /><path d="M126 194l22-5" stroke="#fff" strokeWidth="5" strokeDasharray="4 4" />
-      <g className="b-head">
-        <circle cx="62" cy="58" r="15" fill="#f1f7fa" stroke="#bccfdb" strokeWidth="3" /><circle cx="138" cy="58" r="15" fill="#f1f7fa" stroke="#bccfdb" strokeWidth="3" /><circle cx="62" cy="59" r="7" fill="#c9d9e3" /><circle cx="138" cy="59" r="7" fill="#c9d9e3" />
-        <path d="M100 42c34 0 50 22 50 50s-18 52-50 52-50-24-50-52 16-50 50-50Z" fill="#fbfdfe" stroke="#bccfdb" strokeWidth="3" />
-        <g className="b-eyes" fill="#1b2230"><circle cx="80" cy="88" r="5" /><circle cx="120" cy="88" r="5" /></g><circle cx="70" cy="104" r="8" fill="#ffb3aa" opacity=".6" /><circle cx="130" cy="104" r="8" fill="#ffb3aa" opacity=".6" />
-        <ellipse cx="100" cy="112" rx="25" ry="19" fill="#eaf2f6" /><path d="M89 101q11-6 22 0 0 10-11 12-11-2-11-12Z" fill="#1b2230" /><path d="M100 113v6M90 120q10 8 20 0" fill="none" stroke="#1b2230" strokeWidth="3" strokeLinecap="round" />
-        <path className="b-snow" d="M54 62q4-26 26-24 10-18 30-8 20-6 26 12 14 4 10 20-10 8-20 2-12 8-24 0-12 8-24 1-12 8-24-3Z" fill="#fff" stroke="#c6d8e4" strokeWidth="2.500" />
-      </g>
-    </g>
-  </svg>);
-
 const FILL = 150; // giây để tuyết trên ảnh đầy lại
-/** Tuyết dày dần trên từng hàng ảnh. Hàng nào đầy thì gấu Bắc Cực ra rung dây cho rụng. */
+const REACH = 407, HIP = 300; // tầm với khi đứng thẳng và vị trí hông, theo đơn vị của hình vẽ
+/** Tuyết dày dần trên từng hàng ảnh. Hàng nào đầy thì gấu Bắc Cực bò ra trên nền tuyết, đứng dậy rung dây cho rụng rồi đi vào. */
 export function PhotoSnow({ list }: { list: RefObject<HTMLUListElement | null> }) {
-  const lane = useRef<HTMLDivElement>(null), bear = useRef<HTMLDivElement>(null), lively = useLively();
+  const bear = useRef<HTMLDivElement>(null), lively = useLively(), [den, setDen] = useState<HTMLElement | null>(null);
+  useEffect(() => setDen(document.getElementById("cho-gau")), []);
   useEffect(() => {
-    const ul = list.current!, box = lane.current!, b = bear.current!, still = !lively || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ul = list.current!, b = bear.current, root = document.documentElement, still = !lively || matchMedia("(prefers-reduced-motion: reduce)").matches; if (!b) return;
     let depth = 0.4; try { const s = JSON.parse(localStorage.getItem("tuyet-day") ?? ""); depth = Math.min(1, s.d + (Date.now() - s.t) / 216e5) || 0; } catch {}
     const pile = new Map<Element, number>(), items = () => [...ul.children] as HTMLElement[], set = (li: HTMLElement, n: number) => { pile.set(li, n); li.style.setProperty("--pile", n.toFixed(3)); };
-    const grow = (s: number) => { for (const li of items()) set(li, still ? 0.45 : Math.min(1, (pile.get(li) ?? 0.15 + depth * 0.55 + Math.random() * 0.06) + s / FILL)); };
+    const grow = (s: number) => { for (const li of items()) set(li, still ? 0.45 : Math.min(1, (pile.get(li) ?? 0.3 + depth * 0.58 + Math.random() * 0.04) + s / FILL)); };
     grow(0); if (still) { const o = new MutationObserver(() => grow(0)); o.observe(ul, { childList: true }); return () => o.disconnect(); }
 
-    let live = true, busy = false; const timers = new Set<number>();
+    let live = true, busy = false, rest = 0, stopFollow = () => {}; const timers = new Set<number>();
     const wait = (ms: number) => new Promise<void>((ok) => { const id = window.setTimeout(() => { timers.delete(id); ok(); }, ms); timers.add(id); });
-    const seen = (r: DOMRect) => r.top > 40 && r.top < innerHeight - 190;
-    const fullRow = () => { const l = items().filter((li) => (pile.get(li) ?? 0) >= 0.98 && seen(li.getBoundingClientRect())); return l.length ? items().filter((li) => li.offsetTop === l[0].offsetTop) : null; };
+    /** Mặt tuyết trung bình dưới chân gấu */
+    const snowAt = (x: number, s: number) => { let t = 0; for (let k = 0; k < 7; k++) t += ground.at(x + (90 + k * 38) * s); return t / 7; };
+    /** Chỗ gấu đứng: nền tuyết ở đáy màn hình, còn trên điện thoại là mái tuyết của thanh điều hướng. Tính luôn góc đứng cho vừa tầm dây. */
+    const spot = (row: HTMLElement[]) => {
+      const end = row[row.length - 1].getBoundingClientRect(), dock = document.querySelector(".dock")?.getBoundingClientRect(), roof = !!dock && end.right - 60 < dock.right, w = root.clientWidth;
+      const calc = (floor: number) => {
+        const high = floor - end.top, s = Math.max(roof ? 0.42 : 0.45, Math.min(roof ? 0.62 : Math.max(1, innerHeight / 850), high / REACH)), up = Math.asin(Math.max(0.24, Math.min(0.95, (high / s - 253) / 164))), hand = 164 * Math.cos(up) + 57;
+        return { s, up: (up * 180) / Math.PI, x: Math.min(end.right - 20, w - (hand + 62) * s) + hand * s - HIP * s };
+      };
+      let floor = roof ? dock.top - 6 : innerHeight - 60, p = calc(floor); if (!roof) { floor = innerHeight - snowAt(p.x, p.s) + 24 * p.s; p = calc(floor); }
+      return { ...p, roof, top: end.top, floor };
+    };
+    const view = (li: HTMLElement) => { const t = li.getBoundingClientRect().top, d = document.querySelector(".dock")?.getBoundingClientRect().top ?? innerHeight; return t > 24 && t < d - 70; };
+    const ready = (n: number) => { const l = items().filter((li) => (pile.get(li) ?? 0) >= n && view(li)); if (!l.length) return null; const low = l[l.length - 1]; return items().filter((li) => li.offsetTop === low.offsetTop); };
     const pose = (...c: string[]) => { b.className = ["bear", ...c].join(" "); };
     const show = async (row: HTMLElement[]) => {
-      busy = true; const u = box.parentElement!.getBoundingClientRect(), w = document.documentElement.clientWidth, end = row[row.length - 1].getBoundingClientRect(), size = Math.min(170, Math.max(118, end.width * 0.8));
-      box.style.left = `${-u.left}px`; box.style.width = `${w}px`; box.style.top = `${end.top - u.top - 90}px`; box.style.height = `${size * 1.5 + 110}px`;
-      const stop = Math.min(w - size + 8, end.right - size * 0.62), go = (x: number, s: number) => { b.style.transition = s ? `transform ${s}s linear` : "none"; b.style.transform = `translateX(${x}px)`; };
-      b.style.width = `${size}px`; b.style.top = `${90 - size * 0.33}px`; pose("walk"); go(w + 20, 0); b.getBoundingClientRect(); const far = Math.max(1.6, Math.min(3.4, (w + 20 - stop) / 130)); go(stop, far);
-      await wait(far * 1000); if (!live) return; pose("up"); await wait(480); if (!live) return;
-      pose("up", "tug"); row.forEach((li) => li.classList.add("sway"));
-      [...row].reverse().forEach((li, i) => wait(260 + i * 170).then(() => { if (!live) return; const r = li.getBoundingClientRect(); set(li, 0); shoot({ k: "rung", x: r.left, y: r.top - 14, w: r.width, h: 26 }); }));
-      await wait(900 + row.length * 170); if (!live) return; row.forEach((li) => li.classList.remove("sway")); pose("snowy"); await wait(700); if (!live) return;
-      pose("snowy", "brr"); await wait(420); if (!live) return; { const r = b.getBoundingClientRect(); shoot({ k: "rung", x: r.left + r.width * 0.2, y: r.top + 4, w: r.width * 0.6, h: 24 }); } pose("brr"); await wait(480); if (!live) return;
-      pose("wave"); await wait(1500); if (!live) return; pose("walk", "back"); go(w + 20, far); await wait(far * 1000); pose(); busy = false;
+      busy = true; const w = root.clientWidth, p = spot(row), out = w + 30, dist = out - p.x, speed = Math.max(127 * p.s, dist / 11), far = dist / speed;
+      const go = (x: number, s: number) => { b.style.transition = s ? `transform ${s}s linear` : "none"; b.style.transform = `translateX(${x}px)`; };
+      // đi theo chỗ cao chỗ thấp của mặt tuyết
+      const step = b.firstElementChild as HTMLElement; let y = 0, raf = 0; const follow = () => { const x = b.getBoundingClientRect().left, to = (p.roof ? p.floor : innerHeight - snowAt(x, p.s) + 24 * p.s) - 285 * p.s; y = y ? y + (to - y) * 0.08 : to; step.style.transform = `translateY(${y.toFixed(1)}px)`; if (live && busy) raf = requestAnimationFrame(follow); }; stopFollow = () => cancelAnimationFrame(raf);
+      b.style.setProperty("--b", `${420 * p.s}px`); b.style.setProperty("--up", `${p.up.toFixed(1)}deg`); b.style.setProperty("--step", `${((203 * p.s) / speed).toFixed(2)}s`); pose("walk"); go(out, 0); b.getBoundingClientRect(); follow(); go(p.x, far);
+      const leave = async () => { pose("turn"); await wait(650); if (!live) return; pose("walk", "turn"); go(out + 40, far); await wait(far * 1000); if (!live) return; pose(); busy = false; };
+      await wait(far * 1000); if (!live) return; pose("sniff"); await wait(800); if (!live) return;
+      // trong lúc gấu đi, nếu bạn đã cuộn trang hay mở ảnh thì gấu ngửi một cái rồi về, lát nữa quay lại
+      if (Math.abs(row[0].getBoundingClientRect().top - p.top) > 34 || document.querySelector("dialog[open]")) { rest = 8; return leave(); }
+      pose("stand"); await wait(1250); if (!live) return;
+      pose("stand", "tug"); row.forEach((li) => li.classList.add("sway"));
+      [...row].reverse().forEach((li, i) => wait(320 + i * 200).then(() => { if (!live) return; const r = li.getBoundingClientRect(); set(li, 0); shoot({ k: "rung", x: r.left, y: r.top - 14, w: r.width, h: 26 }); }));
+      await wait(1100 + row.length * 200); if (!live) return; row.forEach((li) => li.classList.remove("sway")); pose("stand", "snowy"); await wait(700); if (!live) return;
+      pose("snowy"); await wait(820); if (!live) return; shoot({ k: "rung", x: p.x + 20 * p.s, y: p.floor - 40, w: 150 * p.s, h: 24 }); await wait(500); if (!live) return; // hạ hai chân trước xuống tuyết
+      pose("snowy", "brr"); await wait(420); if (!live) return; shoot({ k: "rung", x: p.x, y: p.floor - 250 * p.s, w: 150 * p.s, h: 30 }); pose("brr"); await wait(520); if (!live) return; pose("sniff"); await wait(500); if (!live) return; await leave();
     };
     const id = setInterval(() => {
-      if (document.hidden) return; grow(1); if (busy || document.querySelector("dialog[open],:popover-open") || document.querySelector<HTMLElement>(".frost")?.style.opacity === "1") return; // màn hình đang đóng băng thì đợi
-      const row = fullRow(); if (row) show(row);
+      if (document.hidden) return; grow(1); if (rest) rest--; const icy = document.querySelector<HTMLElement>(".frost")?.style.opacity === "1";
+      // sắp tới lượt gấu thì băng nhường, không thì để yên màn hình sẽ đóng băng trước và gấu không bao giờ ra
+      if (busy || (!icy && ready(0.6))) root.dataset.gau = ""; else delete root.dataset.gau;
+      if (busy || rest || icy || document.querySelector("dialog[open],:popover-open")) return;
+      const row = ready(0.98); if (row && row.every((li) => (pile.get(li) ?? 0) > 0.9)) show(row);
     }, 1000);
-    return () => { live = false; clearInterval(id); timers.forEach(clearTimeout); items().forEach((li) => li.classList.remove("sway")); };
-  }, [list, lively]);
-  return <div ref={lane} className="bear-lane" aria-hidden="true"><div ref={bear} className="bear"><Bear /></div></div>;
+    return () => { live = false; stopFollow(); clearInterval(id); timers.forEach(clearTimeout); items().forEach((li) => li.classList.remove("sway")); delete root.dataset.gau; };
+  }, [list, lively, den]);
+  return den && createPortal(<div ref={bear} className="bear" aria-hidden="true"><div><PolarBear /></div></div>, den);
 }
