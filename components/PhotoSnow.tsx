@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { PolarBear } from "./PolarBear";
+import { drawTurn } from "@/lib/bear3d";
 import { ground, shoot, useLively } from "@/lib/scene";
 
 /** Mảng tuyết đậu trên mép một tấm ảnh. Độ dày lấy từ --pile (0 tới 1) đặt trên <li>. */
@@ -26,7 +27,7 @@ export function PhotoSnow({ list }: { list: RefObject<HTMLUListElement | null> }
     const ul = list.current!, b = bear.current, root = document.documentElement, still = !lively || matchMedia("(prefers-reduced-motion: reduce)").matches; if (!b) return;
     let depth = 0.4; try { const s = JSON.parse(localStorage.getItem("tuyet-day") ?? ""); depth = Math.min(1, s.d + (Date.now() - s.t) / 216e5) || 0; } catch {}
     const pile = new Map<Element, number>(), items = () => [...ul.children] as HTMLElement[], set = (li: HTMLElement, n: number) => { pile.set(li, n); li.style.setProperty("--pile", n.toFixed(3)); };
-    const grow = (s: number) => { for (const li of items()) set(li, still ? 0.45 : Math.min(1, (pile.get(li) ?? 0.3 + depth * 0.58 + Math.random() * 0.04) + s / FILL)); };
+    const grow = (s: number) => { for (const li of items()) set(li, still ? 0.45 : Math.min(1, (pile.get(li) ?? 0.84 + depth * 0.05 + Math.random() * 0.03) + s / FILL)); };
     grow(0); if (still) { const o = new MutationObserver(() => grow(0)); o.observe(ul, { childList: true }); return () => o.disconnect(); }
 
     let live = true, busy = false, rest = 0, stopFollow = () => {}; const timers = new Set<number>();
@@ -52,7 +53,12 @@ export function PhotoSnow({ list }: { list: RefObject<HTMLUListElement | null> }
       // đi theo chỗ cao chỗ thấp của mặt tuyết
       const step = b.firstElementChild as HTMLElement; let y = 0, raf = 0; const follow = () => { const x = b.getBoundingClientRect().left, to = (p.roof ? p.floor : innerHeight - snowAt(x, p.s) + 24 * p.s) - 285 * p.s; y = y ? y + (to - y) * 0.08 : to; step.style.transform = `translateY(${y.toFixed(1)}px)`; if (live && busy) raf = requestAnimationFrame(follow); }; stopFollow = () => cancelAnimationFrame(raf);
       b.style.setProperty("--b", `${420 * p.s}px`); b.style.setProperty("--up", `${p.up.toFixed(1)}deg`); b.style.setProperty("--step", `${((203 * p.s) / speed).toFixed(2)}s`); pose("walk"); go(out, 0); b.getBoundingClientRect(); follow(); go(p.x, far);
-      const leave = async () => { pose("turn"); await wait(650); if (!live) return; pose("walk", "turn"); go(out + 40, far); await wait(far * 1000); if (!live) return; pose(); busy = false; };
+      // xoay người tại chỗ: canvas thay hình vẽ nghiêng trong lúc quay
+      const around = () => new Promise<void>((ok) => {
+        const c = b.querySelector("canvas")!, g = c.getContext("2d")!, k = p.s * Math.min(2, devicePixelRatio || 1), t0 = performance.now(); c.width = Math.ceil(420 * k); c.height = Math.ceil(320 * k);
+        const draw = () => { if (!live) return ok(); const t = Math.min(1, (performance.now() - t0) / 1900); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 420, 320); drawTurn(g, t); if (t === 0 || !b.classList.contains("spin")) pose("spin"); if (t < 1) requestAnimationFrame(draw); else ok(); }; draw();
+      });
+      const leave = async () => { pose("calm"); await wait(620); if (!live) return; await around(); if (!live) return; pose("walk", "turn"); go(out + 40, far); await wait(far * 1000); if (!live) return; pose(); busy = false; };
       await wait(far * 1000); if (!live) return; pose("sniff"); await wait(800); if (!live) return;
       // trong lúc gấu đi, nếu bạn đã cuộn trang hay mở ảnh thì gấu ngửi một cái rồi về, lát nữa quay lại
       if (Math.abs(row[0].getBoundingClientRect().top - p.top) > 34 || document.querySelector("dialog[open]")) { rest = 8; return leave(); }
@@ -72,5 +78,5 @@ export function PhotoSnow({ list }: { list: RefObject<HTMLUListElement | null> }
     }, 1000);
     return () => { live = false; stopFollow(); clearInterval(id); timers.forEach(clearTimeout); items().forEach((li) => li.classList.remove("sway")); delete root.dataset.gau; };
   }, [list, lively, den]);
-  return den && createPortal(<div ref={bear} className="bear" aria-hidden="true"><div><PolarBear /></div></div>, den);
+  return den && createPortal(<div ref={bear} className="bear" aria-hidden="true"><div><PolarBear /><canvas /></div></div>, den);
 }
