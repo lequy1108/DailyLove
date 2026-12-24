@@ -97,6 +97,7 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 ## Vụ án cho hai thám tử
 
 - Trang `app/vu-an/page.tsx`, dữ liệu trong `supabase/vu-an.sql` (project DailyLove đã chạy rồi). Người thứ nhất đọc dấu vết, người thứ hai lấy lời khai.
+- Phim chiếu bằng `components/film/Film.tsx`; nhân vật, bối cảnh, đạo cụ vẽ SVG ở `Actors.tsx`, `Sets.tsx`, `Props.tsx`. Cú pháp kịch bản ghi trong `lib/vu-an/types.ts`.
 - Kịch bản ở `lib/vu-an/nu-hon.ts`. **File này có toàn bộ lời giải**, đừng mở nếu còn muốn chơi. Thêm vụ mới thì viết một file cùng dạng rồi thêm vào `lib/vu-an/index.ts`.
 
 ## Tập trung cùng nhau (Pomodoro)
