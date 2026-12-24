@@ -94,6 +94,10 @@ Thêm mục mới: thêm `{ href, label, icon }` vào mảng `destinations` (nê
 - Sân tuyết ở `app/tuyet/page.tsx`, dữ liệu trong `supabase/san-tuyet.sql` (project DailyLove đã chạy rồi). Nét vẽ hiện 24 giờ, mỗi người đắp một món cho người tuyết mỗi ngày.
 - Tắt cảnh động trong Cài đặt, nhớ riêng từng máy.
 
+## Bảng Thêm
+
+Mục cuối trên thanh điều hướng mở bảng chọn ở `components/MoreMenu.tsx`: Vụ án, Sân tuyết (mùa Noel), Tập trung, Cài đặt. Có chấm đỏ khi người kia vừa vẽ trên tuyết hoặc đang chờ manh mối.
+
 ## Vụ án cho hai thám tử
 
 - Trang `app/vu-an/page.tsx`, dữ liệu trong `supabase/vu-an.sql` (project DailyLove đã chạy rồi). Người thứ nhất đọc dấu vết, người thứ hai lấy lời khai.

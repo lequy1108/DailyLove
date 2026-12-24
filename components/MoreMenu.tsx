@@ -1,0 +1,24 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useApp } from "./Shell";
+import { YardRow } from "./YardCard";
+import { CaseRow } from "./CaseCard";
+
+export type RowProps = { tick: number; path: string; close(): void; news(id: string, on: boolean): void };
+
+/** Bảng chọn mở từ mục Thêm trên thanh điều hướng. Chức năng mới thì thêm một dòng ở đây và đường dẫn vào `within` trong StockingDock. */
+export function MoreMenu({ path, onNews }: { path: string; onNews(on: boolean): void }) {
+  const { theme } = useApp(), box = useRef<HTMLUListElement>(null), [tick, setTick] = useState(0), fresh = useRef(new Set<string>());
+  const close = useCallback(() => box.current?.hidePopover(), []);
+  const news = useCallback((id: string, on: boolean) => { if (on) fresh.current.add(id); else fresh.current.delete(id); onNews(fresh.current.size > 0); }, [onNews]);
+  useEffect(() => { const id = setInterval(() => { if (!document.hidden) setTick((n) => n + 1); }, 60000); return () => clearInterval(id); }, []);
+  const row = { tick, path, close, news }, here = (p: string) => (path === p ? "page" : undefined);
+  return (
+    <ul ref={box} id="bang-them" popover="auto" className="pop more" aria-label="Thêm" onToggle={(e) => { if (e.newState === "open") setTick((n) => n + 1); }}>
+      <li><CaseRow {...row} /></li>
+      {theme === "noel" && <li><YardRow {...row} /></li>}
+      <li><Link href="/tap-trung" onClick={close} aria-current={here("/tap-trung")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.500 2M9 2.500h6" /></svg><span><b>Tập trung cùng nhau</b><small>Đồng hồ Pomodoro kèm nhạc</small></span></Link></li>
+      <li><Link href="/cai-dat" onClick={close} aria-current={here("/cai-dat")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></svg><span><b>Cài đặt</b><small>Tên, ngày, giao diện, thông báo</small></span></Link></li>
+    </ul>);
+}

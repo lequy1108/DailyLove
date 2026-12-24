@@ -18,6 +18,7 @@ import { skyNow, useLively } from "@/lib/scene";
 import { PomoPill } from "./PomoPill";
 import { PlayButton, Weather } from "./Weather";
 import { MusicButton } from "./MusicButton";
+import { MoreMenu } from "./MoreMenu";
 import { StockingDock, destinations } from "./StockingDock";
 
 type Ctx = { icon: AppIcon; me: Slot; settings: Settings; setSettings(s: Settings): void; today: string; theme: Theme; preview: Theme | ""; setPreview(t: Theme | ""): void; signOut(): void };
@@ -31,7 +32,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
   const [settings, setSettings] = useState<Settings | null>(null);
   const [preview, setPreview] = useState<Theme | "">("");
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState(""), lively = useLively();
+  const [error, setError] = useState(""), lively = useLively(), [news, setNews] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -70,7 +71,8 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
           <header className="top"><Link href="/" className="brand">{settings.siteName}</Link><span className="top-do"><MusicButton theme={theme} /><PomoPill me={me}><PlayButton theme={theme} /></PomoPill></span></header>
           {/* Tất và tuyết chỉ dành cho Noel */}
-          <StockingDock items={destinations} current={path.startsWith("/anh") ? "/anh" : path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} />
+          <StockingDock items={destinations} current={path.startsWith("/anh") ? "/anh" : path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} news={news} />
+          <MoreMenu path={path} onNews={setNews} />
           {store.demo && <p className="demo">Đang dùng thử: dữ liệu chỉ lưu trong trình duyệt này. Đổi vai ở mục Cài đặt.</p>}
           <main id="noi-dung" tabIndex={-1} key={path}>{children}</main>
         </C.Provider>
