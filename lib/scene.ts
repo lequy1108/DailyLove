@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Kênh báo giữa cảnh vật và lớp canvas ở lib/weather.ts */
-export type Shot = { k: "bong"; x: number; y: number } | { k: "rung"; x: number; y: number; w: number; h: number } | { k: "qua"; x: number; y: number };
+export type Shot = { k: "bong"; x: number; y: number } | { k: "rung"; x: number; y: number; w: number; h: number } | { k: "qua"; x: number; y: number } | { k: "van"; x: number; y: number; v: number } | { k: "lan"; x: number; y: number; r: number; vx: number; vy: number; a: number };
 const bus = typeof window === "undefined" ? null : new EventTarget();
 export const shoot = (d: Shot) => { bus?.dispatchEvent(new CustomEvent("ban", { detail: d })); };
 export const onShot = (f: (s: Shot) => void) => { const g = (e: Event) => f((e as CustomEvent<Shot>).detail); bus?.addEventListener("ban", g); return () => bus?.removeEventListener("ban", g); };

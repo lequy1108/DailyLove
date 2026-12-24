@@ -285,6 +285,9 @@ body:has(.dock):after{content:"";position:fixed;z-index:19;inset:auto 0 0;height
 @media(max-width:700px){.smoke{display:none}}
 @media(max-width:1279px){.orb{width:36px;height:36px;top:60px;right:calc(50% - 18px)}}
 .letter .scene{z-index:-3}.letter .sky{background:none}
+/* tuyết trên mép thẻ, vẽ ở components/SnowRoll.tsx. Khi bật thì ẩn mảng tuyết tĩnh, trừ hộp quà */
+.roll{position:absolute;top:0;left:0;width:100%;height:0;overflow-x:clip;z-index:3;pointer-events:none}.roll>*{position:absolute;top:0;left:0;pointer-events:none}.roll>.roll-hit{height:28px;pointer-events:auto;touch-action:pan-y;cursor:grab}.roll>.roll-hit.on{cursor:grabbing}
+[data-theme=noel][data-roll] main :is(.card,.next,.mails):not(.gift-card):before{display:none}
 .frost{position:fixed;inset:0;z-index:23;width:100%;height:100%;pointer-events:none;opacity:0}
 .sp-cay,.sp-mu{transform-box:fill-box;transform-origin:50% 100%}.sp-tay{transform-box:fill-box;transform-origin:0 100%;animation:wave 11s ease-in-out infinite}@keyframes wave{0%,86%,100%{transform:none}89%,95%{transform:rotate(-26deg)}92%{transform:rotate(4deg)}}
 [data-bong]{transform-box:fill-box;transform-origin:50% 0}[data-bong].off{animation:none;opacity:.25}

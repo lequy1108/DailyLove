@@ -13,6 +13,7 @@ import { SideDecor } from "./SideDecor";
 import { Scene } from "./Scene";
 import { Frost } from "./Frost";
 import { SnowPlay } from "./SnowPlay";
+import { SnowRoll } from "./SnowRoll";
 import { skyNow, useLively } from "@/lib/scene";
 import { PomoPill } from "./PomoPill";
 import { PlayButton, Weather } from "./Weather";
@@ -63,7 +64,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   return (
     <>
-      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay /></>}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
+      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay />{me && <SnowRoll />}</>}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>

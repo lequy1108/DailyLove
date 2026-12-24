@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { ding, shoot } from "@/lib/scene";
 
-const SKIP = "a,button,input,textarea,select,label,summary,dialog,[popover],.card,.next,.mails,.hang li,.notice,.dock,.conf,form,[role=button]";
+const SKIP = ".roll,a,button,input,textarea,select,label,summary,dialog,[popover],.card,.next,.mails,.hang li,.notice,.dock,.conf,form,[role=button]";
 const COLORS = ["#ffdf69", "#ff6056", "#61f9d7", "#ffa855"];
 
 /** Chạm vào cảnh Noel: người tuyết vẫy tay, cây rung, đèn kêu, nhà bật đèn, chỗ trống thì ném cầu tuyết. */

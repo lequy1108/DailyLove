@@ -1,5 +1,6 @@
 import type { Theme } from "./dates";
 import type { Shot } from "./scene";
+import { drawRoll } from "./roll";
 
 /** Hiệu ứng theo chủ đề, vẽ bằng canvas: thứ rơi trên trời (nằm sau nội dung), lớp tuyết ở đáy và các trò bấm nút (nằm trước). */
 type Kind = "tuyet" | "canh" | "giay" | "tim";
@@ -138,9 +139,12 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   };
   // ---------- Cầu tuyết, tuyết rụng từ cây, quà ông già Noel thả ----------
   const balls: { x0: number; y0: number; x: number; y: number; f: number }[] = [], splats: { x: number; y: number; v: number; life: number; dots: number[][] }[] = [];
+  const rolls: { x: number; y: number; r: number; vx: number; vy: number; a: number }[] = [];
   const shot = (s: Shot) => {
     if (!snowy || reduced) return;
     if (s.k === "bong") { if (balls.length < 6) balls.push({ x0: w / 2 + between(-90, 90), y0: h + 40, x: s.x, y: s.y, f: 0 }); }
+    else if (s.k === "lan") rolls.push({ ...s });
+    else if (s.k === "van") bit({ x: s.x, y: s.y, vx: s.v * between(0.2, 1.4), vy: between(-130, -40), g: 520, r: between(1, 2.8), k: "vun", max: 0.8 });
     else if (s.k === "rung") {
       const n = Math.min(46, 14 + s.w / 6);
       for (let i = 0; i < n; i++) { const q = R(), half = s.w * 0.5 * (0.15 + q * 0.75); bit({ x: s.x + s.w / 2 + between(-half, half), y: s.y + s.h * (0.1 + q * 0.75), vx: between(-26, 26), vy: between(-30, 50), g: 330, drag: 0.8, r: between(1.6, 5), k: "vun", max: 2 }); }
@@ -148,6 +152,16 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
     } else for (let i = 0; i < 5; i++) after(i * 0.16, () => bit({ x: s.x + i * 9, y: s.y, vx: between(-20, 60), vy: -40, g: 120, drag: 0.5, r: between(0.8, 1.2), c: pick(["#ff6056", "#ffdf69", "#61f9d7"]), spin: between(-1.6, 1.6), a: 0, k: "qua", max: 7, flutter: 26 }));
   };
   const drawBalls = (g: CanvasRenderingContext2D, dt: number) => {
+    for (let i = rolls.length - 1; i >= 0; i--) { // cầu tuyết lăn khỏi mép thẻ: rơi xuống nền, vỡ ra và đắp thêm vào lớp tuyết
+      const b = rolls[i]; b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += (b.vx / b.r) * dt;
+      const n = Math.floor(b.x / STEP), floor = h - (col[n] ?? 0);
+      if (b.x < -60 || b.x > w + 60) { rolls.splice(i, 1); continue; }
+      if (b.y + b.r * 0.5 < floor) { drawRoll(g, b.x, b.y, b.r, b.a, document.documentElement.dataset.sky === "dem"); continue; }
+      rolls.splice(i, 1); const wide = Math.ceil((b.r * 1.7) / STEP);
+      for (let j = -wide; j <= wide; j++) if (col[n + j] !== undefined) col[n + j] = Math.min(150, col[n + j] + b.r * 0.55 * (0.5 + 0.5 * Math.cos((j / wide) * Math.PI)));
+      for (let k = 0; k < 10 + b.r; k++) { const a = between(0.25, 2.9), v = between(90, 210 + b.r * 7); bit({ x: b.x, y: floor - 4, vx: Math.cos(a) * v + b.vx * 0.3, vy: -Math.sin(a) * v, g: 760, drag: 0.7, r: between(1.3, 2 + b.r * 0.12), k: "vun", max: 1.5 }); }
+      for (let k = 0; k < 4; k++) bit({ x: b.x + between(-b.r, b.r), y: floor - 8, vx: between(-50, 50), vy: between(-40, -12), r: between(14, 16 + b.r * 0.6), k: "bui", max: between(0.7, 1.3) });
+    }
     for (let i = balls.length - 1; i >= 0; i--) {
       const b = balls[i]; b.f += dt / 0.4;
       if (b.f < 1) { const f = b.f, x = b.x0 + (b.x - b.x0) * f, y = b.y0 + (b.y - b.y0) * f - Math.sin(f * Math.PI) * 70, r = 34 - 20 * f; g.drawImage(near, x - r, y - r, r * 2, r * 2); continue; }
