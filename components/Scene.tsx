@@ -8,10 +8,26 @@ const row = (seed: number, y: (x: number) => number, gap: number, lo: number, hi
 const hill1 = (x: number) => 372 + 26 * Math.sin(x / 210) + 12 * Math.sin(x / 71 + 1), hill2 = (x: number) => 430 + 24 * Math.sin(x / 260 + 2.4) + 8 * Math.sin(x / 93);
 const line = (f: (x: number) => number) => { let d = "M-10 620"; for (let x = -10; x <= 1610; x += 30) d += `L${x} ${n1(f(x))}`; return d + "L1610 620Z"; };
 const FOREST1 = row(7, hill1, 26, 34, 66), FOREST2 = row(23, hill2, 74, 58, 104), HILL1 = line(hill1), HILL2 = line(hill2);
-/** Đỉnh núi kèm chóp tuyết */
-const peaks = (l: [number, number, number][], base: number) => l.map(([x, y, w]) => ({ body: `M${x - w} ${base}L${x - w * 0.45} ${y + (base - y) * 0.42}L${x - w * 0.3} ${y + (base - y) * 0.36}L${x} ${y}L${x + w * 0.26} ${y + (base - y) * 0.3}L${x + w * 0.42} ${y + (base - y) * 0.36}L${x + w} ${base}Z`,
-  cap: `M${x} ${y}L${n1(x + w * 0.26)} ${n1(y + (base - y) * 0.3)}l${n1(-w * 0.1)} -8l${n1(-w * 0.08)} 18l${n1(-w * 0.1)} -14l${n1(-w * 0.1)} 20l${n1(-w * 0.07)} -16l${n1(-w * 0.09)} 12Z` }));
-const FAR = peaks([[120, 128, 250], [430, 70, 300], [760, 112, 270], [1060, 52, 330], [1400, 96, 290]], 420), NEAR = peaks([[-20, 212, 230], [270, 190, 240], [600, 222, 230], [905, 182, 260], [1230, 206, 240], [1570, 176, 260]], 440);
+/** Đường cong mềm đi qua các điểm */
+const soft = (p: number[][], start = "M") => { let d = `${start}${n1(p[0][0])} ${n1(p[0][1])}`; for (let i = 1; i < p.length - 1; i++) d += `Q${n1(p[i][0])} ${n1(p[i][1])} ${n1((p[i][0] + p[i + 1][0]) / 2)} ${n1((p[i][1] + p[i + 1][1]) / 2)}`; const e = p[p.length - 1]; return d + `L${n1(e[0])} ${n1(e[1])}`; };
+/** Ngọn núi đỉnh tròn, sườn lượn, một bên nắng một bên bóng, chóp tuyết chảy thành múi. x, đỉnh, nửa bề ngang, độ nghiêng của sống núi */
+const peak = (seed: number, [x, y, w, lean]: number[], base: number) => {
+  const r = rnd(seed * 977 + 13), a = r() * 6, b = r() * 6, c = r() * 6, h = base - y, T = Array.from({ length: 15 }, (_, i) => (i / 14) ** 1.25);
+  const wide = (t: number, q: number) => w * (0.17 * Math.sqrt(t) + 0.53 * t + 0.3 * t * t + 0.035 * Math.sin(t * 9 + q) * Math.min(1, t * 5));
+  const L = (t: number) => x - wide(t, a), R = (t: number) => x + wide(t, b), S = (t: number) => x + w * (lean * t + 0.05 * Math.sin(t * 13 + c) * Math.min(1, t * 4)), Y = (t: number) => y + h * t;
+  const side = (f: (t: number) => number, to = 1) => T.map((t) => [f(t * to), Y(t * to)]);
+  // mép tuyết: các múi dài ngắn khác nhau, u chạy từ sườn trái (0) sang sườn phải (1)
+  const n = 7 + Math.floor(r() * 2), drip = Array.from({ length: n * 2 + 1 }, (_, i) => (i % 2 ? 0.45 + r() * 0.13 : 0.33 + r() * 0.05)), at = (u: number, t: number) => [L(t) + (R(t) - L(t)) * u, Y(t)];
+  const hem = drip.map((t, i) => at(i / (n * 2), t)), mid = (S(0.38) - L(0.38)) / (R(0.38) - L(0.38)), k = Math.ceil(mid * n * 2);
+  const top = (f: (t: number) => number, t: number) => side(f, t);
+  return { body: soft([...side(L).reverse(), ...side(R)]) + "Z", shade: soft(side(S)) + soft(side(R).reverse(), "L") + "Z",
+    cap: soft([...top(L, drip[0]).reverse(), ...top(R, drip[n * 2])]) + soft([...hem].reverse(), "L") + "Z",
+    dim: soft([...top(S, 0.36), ...hem.slice(k)]) + soft(top(R, drip[n * 2]).reverse(), "L") + "Z" };
+};
+const range = (seed: number, base: number, l: number[][]) => l.map((p, i) => peak(seed + i, p, base));
+const FAR = range(3, 430, [[110, 150, 250, 0.1], [1500, 138, 270, -0.06], [700, 158, 250, 0.08], [390, 84, 300, 0.12], [1095, 66, 330, 0.06]]);
+const NEAR = range(21, 450, [[-10, 246, 220, 0.1], [905, 236, 230, 0.12], [570, 262, 210, 0.04], [1330, 250, 215, 0.1], [232, 212, 250, 0.08], [1590, 206, 250, -0.04]]);
+const Range = ({ of, k }: { of: typeof FAR; k: 1 | 2 }) => <g className={`nui n${k}`}>{of.map((p, i) => <g key={i}><path className="than" d={p.body} /><path className="bong" d={p.shade} /><path className="tuyet" d={p.cap} /><path className="tuyet-bong" d={p.dim} /></g>)}</g>;
 
 function House({ x, y, s, c, k, far }: { x: number; y: number; s: number; c: string; k: number; far?: boolean }) {
   return (
@@ -36,8 +52,8 @@ export function Scene({ quiet }: { quiet?: boolean }) {
       <svg className="santa" viewBox="0 0 270 70" data-cham="noel"><path d="M66 34 110 38M116 36l52 2" stroke="currentColor" strokeWidth="1.500" /><path d="M8 26q3 20 14 22h34q10-2 12-18l-9 2q-3 7-10 6l-22-2q-8-12-19-10Z" fill="#c4332a" /><path d="M8 58h56q8-1 8-8M20 48v10M52 48v10" fill="none" stroke="#e9b949" strokeWidth="3" strokeLinecap="round" /><path d="M14 26q-6-16 8-18 12 2 10 22Z" fill="#8a5a34" /><circle cx="46" cy="28" r="11" fill="#c4332a" /><circle cx="48" cy="14" r="6.500" fill="#f7c9a4" /><path d="M43 17q5 9 12 1l1 8q-9 5-14-1Z" fill="#fff" /><path d="M41 11q4-11 14-3l-10-10q-9 2-6 13Z" fill="#c4332a" /><circle cx="42" cy="-1" r="0" /><path d="M41 11h14" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><Deer x={106} /><Deer x={164} /><Deer x={216} /><circle className="d-blink" cx="265" cy="8" r="3" fill="#ff4d3d" /></svg>
       <svg className="land" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
         <radialGradient id="den-nha"><stop offset="0" stopColor="#ffd35c" /><stop offset="1" stopColor="#ffd35c" stopOpacity="0" /></radialGradient>
-        {FAR.map((p, i) => <g key={i}><path d={p.body} fill="var(--nui1)" /><path d={p.cap} fill="var(--chop)" opacity=".75" /></g>)}
-        {NEAR.map((p, i) => <g key={i}><path d={p.body} fill="var(--nui2)" /><path d={p.cap} fill="var(--chop)" /></g>)}
+        <linearGradient id="suong-nui" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--doi1)" stopOpacity="0" /><stop offset="1" stopColor="var(--doi1)" /></linearGradient>
+        <Range of={FAR} k={1} /><path d="M-400 230H2000V440H-400Z" fill="url(#suong-nui)" opacity=".75" /><Range of={NEAR} k={2} /><path d="M-400 300H2000V450H-400Z" fill="url(#suong-nui)" opacity=".6" />
         <path d={FOREST1} fill="var(--rung1)" /><path d={HILL1} fill="var(--doi1)" />
         {([[352, 0.62, "#a8505a"], [598, 0.55, "#c98a4b"], [742, 0.6, "#5b7fa0"], [884, 0.56, "#b0574a"], [1196, 0.62, "#5b7fa0"], [1290, 0.54, "#c98a4b"]] as const).map(([x, s, c], i) => <House key={x} x={x} y={Math.round(hill1(x)) + 8} s={s} c={c} k={i * 0.7} far />)}
         <path d={FOREST2} fill="var(--rung2)" /><path d={HILL2} fill="var(--doi2)" />
