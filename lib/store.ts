@@ -2,8 +2,10 @@ import type { CaseNote } from "./vu-an/types";
 import { createClient } from "@supabase/supabase-js";
 import { defaults, type Confession, type Focus, type SnowDrawing, type SnowPart, type SnowSlot, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
+import { HOUR, MAX_LUCKY, MINE, NEED, pot, tetSeason, type Couplet, type Lucky, type Wood } from "./tet";
 import { MAX_WISH, midnight, newYear, type Wish } from "./nam-moi";
 
+export type OaqGame = { id: string; first: Slot; moves: number[] };
 type NewPhoto = Pick<Photo, "caption" | "place" | "taken_on">;
 export interface Store {
   demo: boolean;
@@ -30,6 +32,20 @@ export interface Store {
   wishes(year: number): Promise<Wish[]>;
   addWish(me: Slot, body: string): Promise<void>;
   removeWish(id: string): Promise<void>;
+  /** Lì xì của cả hai. Trước mùng 1, bao của người kia chỉ có vỏ. */
+  lucky(year: number): Promise<Lucky[]>;
+  addLucky(me: Slot, kind: "chuc" | "phieu", body: string): Promise<void>;
+  removeLucky(id: string): Promise<void>;
+  markLucky(id: string, used: boolean): Promise<void>;
+  wood(year: number): Promise<Wood[]>;
+  addWood(me: Slot): Promise<void>;
+  game(): Promise<OaqGame | null>;
+  newGame(first: Slot): Promise<void>;
+  /** `seen`: số nước đi máy này đang thấy, để hai máy không đi đè lên nhau */
+  moveGame(id: string, seen: number, mv: number): Promise<void>;
+  couplets(year: number): Promise<Couplet[]>;
+  addCouplet(me: Slot, body: string): Promise<void>;
+  removeCouplet(me: Slot, year: number): Promise<void>;
   photos(): Promise<Photo[]>;
   addPhoto(me: Slot, full: Blob, thumb: Blob, p: NewPhoto): Promise<void>;
   deletePhoto(p: Photo): Promise<void>;
@@ -51,6 +67,7 @@ export interface Store {
 }
 
 const TAKEN = "Món này vừa có người đắp, hoặc hôm nay bạn đã đắp rồi.";
+const FULL_LUCKY = `Mỗi người gói tối đa ${MAX_LUCKY} bao thôi nhé.`, SEALED = "Qua mùng 1 rồi nên không lấy lại được nữa.", CHANGED = "Bàn vừa đổi, bạn xem lại nhé.";
 const FULL = `Mỗi người thả tối đa ${MAX_WISH} đèn thôi nhé.`, OPENED = "Đã qua giao thừa nên không lấy lại đèn được nữa.";
 const newest = (a: Photo, b: Photo) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at);
 
@@ -92,6 +109,21 @@ function supabaseStore(url: string, key: string): Store {
     },
     async addWish(me, body) { const r = await db.from("wishes").insert({ author: me, body }); if (r.error?.code === "42501") throw new Error(FULL); must(r); },
     async removeWish(id) { if (!must(await db.from("wishes").delete().eq("id", id).select("id"))!.length) throw new Error(OPENED); },
+    async lucky(year) {
+      const [all, seen] = await Promise.all([db.rpc("lucky_list", { y: year }), db.from("lucky_money").select("id,kind,body").eq("year", year)]), open = new Map((must(seen) as Pick<Lucky, "id" | "kind" | "body">[]).map((l) => [l.id, l]));
+      return (must(all) as Lucky[]).map((l) => ({ ...l, kind: open.get(l.id)?.kind ?? null, body: open.get(l.id)?.body ?? null }));
+    },
+    async addLucky(me, kind, body) { const r = await db.from("lucky_money").insert({ author: me, kind, body }); if (r.error?.code === "42501") throw new Error(FULL_LUCKY); must(r); },
+    async removeLucky(id) { if (!must(await db.from("lucky_money").delete().eq("id", id).select("id"))!.length) throw new Error(SEALED); },
+    async markLucky(id, used) { must(await db.rpc("lucky_mark", { lucky: id, used })); },
+    async wood(year) { return must(await db.from("banh_wood").select("author,at").eq("year", year).order("at")) as Wood[]; },
+    async addWood() { must(await db.rpc("add_wood")); },
+    async game() { return must(await db.from("oaq_games").select("id,first,moves").order("created_at", { ascending: false }).limit(1).maybeSingle()) as OaqGame | null; },
+    async newGame(first) { must(await db.from("oaq_games").insert({ first })); await db.from("oaq_games").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString()); },
+    async moveGame(id, seen, mv) { must(await db.rpc("oaq_move", { game: id, seen, mv })); },
+    async couplets(year) { return must(await db.from("khai_but").select("author,body,created_at").eq("year", year)) as Couplet[]; },
+    async addCouplet(me, body) { must(await db.from("khai_but").insert({ author: me, body })); },
+    async removeCouplet(me, year) { must(await db.from("khai_but").delete().eq("author", me).eq("year", year)); },
     async addFocus(me, minutes) { must(await db.from("focus_sessions").insert({ author: me, minutes })); },
     async photos() {
       const all: Photo[] = [];
@@ -150,7 +182,7 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; wishes?: (Wish & { year: number })[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; wishes?: (Wish & { year: number })[]; lucky?: (Lucky & { year: number })[]; wood?: (Wood & { year: number })[]; game?: OaqGame; couplets?: (Couplet & { year: number })[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -165,7 +197,9 @@ function demoStore(): Store {
       r.onerror = () => no(r.error);
     });
   };
-  const edit = async (f: (x: Demo) => void) => {
+  let last: Promise<unknown> = Promise.resolve(); // ghi lần lượt, để hai lần sửa sát nhau không đè lên nhau
+  const edit = (f: (x: Demo) => void) => { const job = last.then(() => write(f)); last = job.catch(() => {}); return job; };
+  const write = async (f: (x: Demo) => void) => {
     const x = await read(); f(x);
     const d = await open();
     await new Promise<void>((ok, no) => {
@@ -194,6 +228,23 @@ function demoStore(): Store {
     wishes: async (year) => { const x = await read(); return (x.wishes ?? []).filter((w) => w.year === year).map((w) => ({ ...w, body: w.author === x.me || Date.now() >= midnight(year) ? w.body : null })); },
     addWish: (me, body) => edit((x) => { const l = (x.wishes ??= []), year = newYear(); if (l.filter((w) => w.author === me && w.year === year).length >= MAX_WISH) throw new Error(FULL); l.push({ ...stamp(), author: me, year, body }); }),
     removeWish: (id) => edit((x) => { x.wishes = x.wishes?.filter((w) => { if (w.id === id && Date.now() >= midnight(w.year)) throw new Error(OPENED); return w.id !== id; }); }),
+    lucky: async (year) => { const x = await read(), open = Date.now() >= tetSeason().at; return (x.lucky ?? []).filter((l) => l.year === year).map((l) => (l.author === x.me || open ? l : { ...l, kind: null, body: null })); },
+    addLucky: (me, kind, body) => edit((x) => { const l = (x.lucky ??= []), { year } = tetSeason(); if (l.filter((y) => y.author === me && y.year === year).length >= MAX_LUCKY) throw new Error(FULL_LUCKY); l.push({ ...stamp(), author: me, year, kind, body, opened_at: null, used_at: null }); }),
+    removeLucky: (id) => edit((x) => { if (Date.now() >= tetSeason().at) throw new Error(SEALED); x.lucky = x.lucky?.filter((l) => l.id !== id); }),
+    markLucky: (id, used) => edit((x) => { const l = x.lucky?.find((y) => y.id === id), t = new Date().toISOString(); if (l) { l.opened_at ??= t; if (used) l.used_at ??= t; } }),
+    wood: async (year) => ((await read()).wood ?? []).filter((w) => w.year === year),
+    addWood: (me) => edit((x) => {
+      const { at, year } = tetSeason(), now = Date.now(), l = (x.wood ??= []), mine = l.filter((w) => w.year === year), p = pot(mine, now, at);
+      if (now < at - 72 * HOUR) throw new Error("Chưa tới ngày nổi lửa."); if (now >= at) throw new Error("Giao thừa rồi, bánh đã vớt.");
+      if (mine.length >= NEED) throw new Error("Đủ củi rồi, chỉ còn chờ bánh chín thôi."); if (p.left[me] >= MINE) throw new Error("Bạn đã bỏ đủ 3 thanh, chờ người kia thêm củi nhé.");
+      l.push({ author: me, year, at: new Date(now).toISOString() });
+    }),
+    game: async () => (await read()).game ?? null,
+    newGame: (first) => edit((x) => { x.game = { id: crypto.randomUUID(), first, moves: [] }; }),
+    moveGame: (id, seen, mv) => edit((x) => { const g = x.game; if (!g || g.id !== id || g.moves.length !== seen) throw new Error(CHANGED); g.moves.push(mv); }),
+    couplets: async (year) => ((await read()).couplets ?? []).filter((c) => c.year === year),
+    addCouplet: (me, body) => edit((x) => { (x.couplets ??= []).push({ author: me, body, created_at: new Date().toISOString(), year: tetSeason().year }); }),
+    removeCouplet: (me, year) => edit((x) => { x.couplets = x.couplets?.filter((c) => c.author !== me || c.year !== year); }),
     addFocus: (me, minutes) => edit((x) => { (x.focus ??= []).push({ id: crypto.randomUUID(), author: me, minutes, done_at: new Date().toISOString() }); }),
     photos: async () => { const x = await read(); return x.photos.map((p) => ({ ...p, likes: p.likes ?? [], comments: (x.comments ?? []).filter((c) => c.photo === p.id).length })).sort(newest); },
     like: (me, photo, on) => edit((x) => { const p = x.photos.find((y) => y.id === photo); if (p) p.likes = [...(p.likes ?? []).filter((y) => y !== me), ...(on ? [me] : [])]; }),

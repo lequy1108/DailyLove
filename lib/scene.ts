@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** Kênh báo giữa cảnh vật và lớp canvas ở lib/weather.ts */
-export type Shot = { k: "bong"; x: number; y: number } | { k: "rung"; x: number; y: number; w: number; h: number } | { k: "qua"; x: number; y: number } | { k: "van"; x: number; y: number; v: number } | { k: "hoa"; x: number; y: number; p?: number; s?: Burst; text?: string } | { k: "tim"; x: number; y: number } | { k: "lan"; x: number; y: number; r: number; vx: number; vy: number; a: number };
+export type Shot = { k: "bong"; x: number; y: number } | { k: "rung"; x: number; y: number; w: number; h: number } | { k: "qua"; x: number; y: number } | { k: "van"; x: number; y: number; v: number } | { k: "hoa"; x: number; y: number; p?: number; s?: Burst; text?: string } | { k: "tim" | "lua"; x: number; y: number } | { k: "dao"; x: number; y: number; w: number } | { k: "lan"; x: number; y: number; r: number; vx: number; vy: number; a: number };
 /** Kiểu nở của pháo hoa: cầu tròn, liễu rủ, vòng, trái tim, chữ */
 export type Burst = "cau" | "lieu" | "vong" | "tim" | "chu";
 const bus = typeof window === "undefined" ? null : new EventTarget();

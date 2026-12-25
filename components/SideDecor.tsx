@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Theme } from "@/lib/dates";
 import { newYear } from "@/lib/nam-moi";
+import { tetSeason } from "@/lib/tet";
 import { Couple } from "./Couple";
+import { Peach, PotFire } from "./Que";
 
 /* Cảnh trang trí hai bên trên màn hình rộng. Mỗi cảnh vẽ trong khung 320 x 640, chân ở y = 640. */
 type At = { x: number; y: number; s?: number };
@@ -37,6 +39,9 @@ const Lantern = ({ y, x, s = 1, k }: At & { k: number }) => (
   <g transform={`translate(${x} 0)`}><g className="d-hang" style={delay(k)}><path d={`M0-600V${y}`} stroke="#ffd23c" strokeWidth="2" />
     <g transform={`translate(0 ${y}) scale(${s})`}><rect x="-18" width="36" height="10" rx="4" fill="#ffd23c" /><ellipse cy="48" rx="48" ry="42" fill="#ef3b30" /><path d="M0 8v80M-24 12q-20 36 0 72M24 12q20 36 0 72" stroke="#ffd23c" strokeWidth="3" fill="none" /><rect x="-18" y="86" width="36" height="10" rx="4" fill="#ffd23c" /><path d="M-9 96v34M0 96v44M9 96v34" stroke="#ffd23c" strokeWidth="4" strokeLinecap="round" /></g></g></g>);
 
+/** Cành đào buông từ góc trên, và lúc nào thì nhóm bếp nồi bánh */
+const Branch = () => <g className="d-hang"><g transform="translate(-14 6) rotate(118) scale(1.35)"><Peach full={0.92} seed={12} /></g></g>;
+const cooking = () => { const { off } = tetSeason(); return off < -20 || (off >= -3 && off < 0); };
 /** Luống hoa xếp hình số năm */
 const YearBed = () => <g>
   <path d="M8 640Q14 604 60 606H250Q300 606 306 640Z" fill="#4f9458" />{Array.from({ length: 22 }, (_, i) => <circle key={i} cx={22 + i * 13} cy={622 + ((i * 7) % 11)} r="6" fill={["#ff6b5e", "#ffd34e", "#fff", "#ff8fb0"][i % 4]} />)}
@@ -60,10 +65,9 @@ const L: Record<Theme, ReactNode> = {
     <Star x={36} y={300} c="var(--o1)" s={0.8} /><Star x={250} y={250} c="var(--o2)" s={0.6} /><Star x={120} y={180} c="var(--o3)" s={0.7} />
   </>,
   tet: <>
-    <Lantern x={56} y={120} k={1} s={0.95} /><Lantern x={150} y={40} k={3} s={0.7} />
-    <g className="d-sway"><path d="M150 560C146 490 176 450 150 390S96 330 104 268M152 470c40-24 60-60 100-74M150 400c30-36 44-60 40-112M118 320c-30-8-48-30-66-32" fill="none" stroke="#5a2a1c" strokeWidth="11" strokeLinecap="round" />
-      {[[104, 262, 1], [132, 300, .8], [84, 306, .75], [52, 288, .85], [190, 284, 1], [214, 322, .75], [172, 344, .9], [252, 394, 1], [224, 426, .8], [196, 400, .7], [128, 372, .85], [162, 446, .8], [110, 424, .7], [272, 430, .6]].map(([x, y, s], i) => <Flower key={i} x={x} y={y} s={s} n={5} c="#ffd23c" m="#e8622c" />)}</g>
-    <Pot x={150} y={636} c="#ef6a3a" />
+    <g transform="translate(140 638) scale(1.02)"><Couple tet /></g>
+    {cooking() && <g transform="translate(296 638) scale(.8)" data-cham="noi"><PotFire /></g>}
+    <Branch /><Lantern x={62} y={150} k={1} s={0.8} /><Lantern x={182} y={92} k={3} s={0.62} />
   </>,
   valentine: <>
     <Balloon x={92} y={150} c="#e8336d" heart s={1.25} /><Balloon x={206} y={240} c="#ff7d8c" heart /><Balloon x={64} y={372} c="#f5a3b5" heart s={0.85} />
@@ -109,9 +113,7 @@ const R: Record<Theme, ReactNode> = {
   </>,
   nammoi: <><Bunch /><YearBed /></>,
   tet: <>
-    <Lantern x={250} y={90} k={2} s={0.95} /><Lantern x={158} y={30} k={4} s={0.7} />
-    {[["An", "khang", 42], ["Thịnh", "vượng", 172]].map(([a, b, x]) => <g key={a} transform={`translate(${x} 250)`}><rect width="92" height="170" rx="10" fill="#ef3b30" stroke="#ffd23c" strokeWidth="4" /><rect x="-8" y="-8" width="108" height="16" rx="8" fill="#ffd23c" /><rect x="-8" y="162" width="108" height="16" rx="8" fill="#ffd23c" /><text x="46" y="78" textAnchor="middle" fontSize="27" fontWeight="800" fill="#ffd23c">{a}</text><text x="46" y="112" textAnchor="middle" fontSize="27" fontWeight="800" fill="#ffd23c">{b}</text></g>)}
-    {[[30, 636], [156, 636], [92, 536]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><rect y="-98" width="122" height="98" rx="12" fill="#3f8a4a" /><path d="M0-49h122M61-98V0" stroke="#ffe9a8" strokeWidth="6" /><path d="M10-90 50-58M112-90 72-58M10-8l40-32M112-8 72-40" stroke="#2f6e3a" strokeWidth="4" strokeLinecap="round" /></g>)}
+    <g transform="translate(320 0) scale(-1 1)"><Branch /></g><Lantern x={262} y={150} k={2} s={0.8} /><Lantern x={142} y={92} k={4} s={0.62} />
   </>,
   valentine: <>
     <Balloon x={222} y={130} c="#ff7d8c" heart s={1.2} /><Balloon x={106} y={230} c="#d11d55" heart /><Heart x={56} y={110} s={0.5} r={-14} c="#e8336d" /><Heart x={262} y={330} s={0.55} r={12} c="#f5a3b5" /><Heart x={160} y={420} s={0.7} r={-6} c="#e8336d" />
@@ -152,7 +154,7 @@ export function SideDecor({ theme }: { theme: Theme }) {
 
 /* Khung cắt gọn từ cảnh bên phải, đặt cạnh số ngày trên điện thoại */
 const CROP: Record<Theme, string> = {
-  noel: "0 326 350 320", nammoi: "0 0 236 210", tet: "14 232 292 414", valentine: "20 384 280 262", hoa: "0 190 320 456",
+  noel: "0 326 350 320", nammoi: "0 0 236 210", tet: "0 0 236 210", valentine: "20 384 280 262", hoa: "0 190 320 456",
   sinhnhat: "8 358 304 288", kyniem: "14 384 292 262", thuong: "10 336 310 308",
 };
 const GROUND: Partial<Record<Theme, string>> = { noel: "#fff", hoa: "#a9cf9c" };
@@ -161,7 +163,7 @@ export function HeroArt({ theme }: { theme: Theme }) {
   return (
     <svg className="hero-art" viewBox={CROP[theme]} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       {theme === "noel" && <ellipse cx="174" cy="618" rx="174" ry="26" fill={ground} />}
-      {theme === "noel" ? SnowPals : theme === "nammoi" ? <g transform="translate(118 206)"><Couple /></g> : R[theme]}
+      {theme === "noel" ? SnowPals : theme === "nammoi" || theme === "tet" ? <g transform="translate(118 206)"><Couple tet={theme === "tet"} /></g> : R[theme]}
       {theme === "hoa" && <ellipse cx="160" cy="632" rx="158" ry="14" fill={ground} />}
     </svg>
   );

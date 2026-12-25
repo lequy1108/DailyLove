@@ -16,7 +16,7 @@ const FULL_AWAY = 6 * 3600, FULL_OPEN = 200; // giây để tuyết đầy: khi 
 
 export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | null, mover: HTMLElement | null, theme: Theme, reduced: boolean) {
   const kind = FALL[theme], S = sky.getContext("2d")!, G = front?.getContext("2d") ?? null, snowy = theme === "noel" && !!G;
-  const css = getComputedStyle(document.documentElement), colors = ["--o1", "--o2", "--o3"].map((v) => css.getPropertyValue(v).trim() || "#fff");
+  const css = getComputedStyle(document.documentElement), colors = theme === "tet" ? ["#ff9dba", "#ffc4d4", "#f2668e"] : ["--o1", "--o2", "--o3"].map((v) => css.getPropertyValue(v).trim() || "#fff");
   const petal = new Path2D(PETAL), heart = new Path2D(HEART);
   let w = 0, h = 0, raf = 0, last = 0, t = R() * 100, gust = 0, wind = 0, bits: Bit[] = [], litter: Bit[] = [], flakes: Flake[] = [];
   const later: { at: number; f(): void }[] = [], lights: { x: number; y: number; r: number; life: number }[] = [];
@@ -127,10 +127,10 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   };
   /** Một quả pháo hoa: vệt bay lên rồi nở ở (x, y). p là độ lớn, k là kiểu nở */
   const shell = (x: number, y: number, p = 1, k?: Burst, text = "") => {
-    const day = theme === "nammoi" && document.documentElement.dataset.sky === "ngay", pool = day ? HOA_NGAY : HOA, c = pick(pool), c2 = pick(day ? pool : ["#fff", c, "#ffe9a8"]), kind = k ?? pick<Burst>(["cau", "cau", "lieu", "vong", "tim"]);
+    const day = (theme === "nammoi" || theme === "tet") && document.documentElement.dataset.sky === "ngay", pool = day ? HOA_NGAY : HOA, c = pick(pool), c2 = pick(day ? pool : ["#fff", c, "#ffe9a8"]), kind = k ?? pick<Burst>(["cau", "cau", "lieu", "vong", "tim"]);
     for (let i = 0; i < 12; i++) after(i * 0.045, () => bit({ x: x + between(-2, 2), y: h - (h - y) * ((i + 1) / 12) ** 0.7, vy: 30, r: 1.6, c: day ? c : "#ffe9a8", k: "tia", max: 0.35 }));
     after(0.55, () => {
-      if (bits.length > 1500 && kind !== "chu") return; lights.push({ x, y, r: 190 * p, life: day ? 0.3 : 1 }); if (theme === "nammoi") boom(p);
+      if (bits.length > 1500 && kind !== "chu") return; lights.push({ x, y, r: 190 * p, life: day ? 0.3 : 1 }); if (theme === "nammoi" || theme === "tet") boom(p);
       const dot = (vx: number, vy: number, o: Partial<Bit>) => bit({ x, y, vx, vy, g: 95, drag: 1.5, r: 2.7, c, k: "tia", max: between(1.1, 1.8), ...o });
       if (kind === "chu") { for (const [a, b] of letters(text, Math.min(w * 0.92, 900))) dot(a * 2.6, b * 2.6, { g: 5, drag: 2.6, r: 3, c: pick([c, c2, "#fff"]), k: "sao", max: between(2.8, 4) }); return; }
       if (kind === "tim") { const n = 84, q = 6.2 * p * (w < 700 ? 0.8 : 1); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, X = 16 * Math.sin(a) ** 3, Y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)), m = i % 4 ? 1 : between(0.3, 0.8); dot(X * q * 2.4 * m, Y * q * 2.4 * m, { g: 12, drag: 2.4, r: 3, c: i % 4 ? (day ? "#e0245e" : "#ff5f8f") : "#ffc2d4", k: "sao", max: between(1.7, 2.5) }); } return; }
@@ -162,6 +162,8 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
     if (reduced) return;
     if (s.k === "hoa") { shell(s.x, s.y, s.p, s.s, s.text); return; }
     if (s.k === "tim") { for (let i = 0; i < 9; i++) after(i * 0.06, () => bit({ x: s.x + between(-34, 34), y: s.y, vx: between(-30, 30), vy: between(-190, -90), g: -6, drag: 0.7, r: between(0.7, 1.7), a: between(-0.4, 0.4), spin: between(-0.4, 0.4), c: pick(["#ff5f8f", "#ff8fb0", "#e8452f"]), k: "tim", max: 2.4, flutter: 20 })); return; }
+    if (s.k === "dao") { for (let i = 0; i < 34; i++) after(R() * 0.7, () => bit({ x: s.x + between(-s.w, s.w) * 0.5, y: s.y + between(-0.5, 0.4) * s.w, vx: between(-40, 40), vy: between(-30, 40), g: 26, drag: 0.5, r: between(0.5, 0.95), c: pick(colors), k: "canh", max: 5, flutter: between(20, 60) })); return; }
+    if (s.k === "lua") { for (let i = 0; i < 26; i++) after(R() * 0.5, () => bit({ x: s.x + between(-22, 22), y: s.y, vx: between(-60, 60), vy: between(-330, -120), g: 60, drag: 1.1, r: between(1.3, 2.4), c: pick(["#ffd34e", "#ff9d2e", "#ff7a2b"]), k: "tia", max: between(0.8, 1.7), flutter: 14 })); return; }
     if (!snowy) return;
     if (s.k === "bong") { if (balls.length < 6) balls.push({ x0: w / 2 + between(-90, 90), y0: h + 40, x: s.x, y: s.y, f: 0 }); }
     else if (s.k === "lan") rolls.push({ ...s });

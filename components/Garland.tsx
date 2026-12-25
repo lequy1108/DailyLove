@@ -7,7 +7,7 @@ function Ornament({ t, i }: { t: Theme; i: number }) {
     case "noel": return <><rect x="-3" y="-1" width="6" height="6" fill="var(--line)" /><path data-bong={i} className="bulb" style={{ animationDelay: `${(i % 4) * 0.5}s` }} d="M-5 5h10c2 8-2 15-5 18-3-3-7-10-5-18Z" fill={c} /></>;
     case "nammoi": return <path d="M0 0 3 10 13 13 3 16 0 27-3 16-13 13-3 10Z" fill={c} />;
     case "tet": return i % 2
-      ? <g transform="translate(0 12)">{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-7" rx="5" ry="7" fill="var(--o1)" transform={`rotate(${r})`} />)}<circle r="3.5" fill="var(--o3)" /></g>
+      ? <g transform="translate(0 12)">{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-7" rx="5" ry="7" fill="#ff9dba" transform={`rotate(${r})`} />)}<circle r="3.5" fill="#ffe08a" /></g>
       : <g><path d="M0 0v5" stroke="var(--line)" /><ellipse cy="17" rx="14" ry="12" fill="var(--o2)" /><path d="M-6 6q-5 11 0 22M6 6q5 11 0 22M-7 5h14M-7 29h14M0 29v13" stroke="var(--o1)" strokeWidth="2" fill="none" /></g>;
     case "valentine": case "kyniem": return <path d={HEART} transform="translate(0 16) scale(1.5)" fill={c} />;
     case "hoa": return <g transform="translate(0 13)">{[0, 60, 120, 180, 240, 300].map((r) => <circle key={r} cy="-7" r="5" fill={c} transform={`rotate(${r})`} />)}<circle r="4.5" fill="var(--surface)" /></g>;

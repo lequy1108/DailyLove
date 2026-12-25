@@ -6,6 +6,8 @@ import { Pine, SideDecor } from "./SideDecor";
 import { Weather } from "./Weather";
 import { Scene } from "./Scene";
 import { Hanoi } from "./Hanoi";
+import { Que } from "./Que";
+import { todayVN } from "@/lib/dates";
 import { music } from "@/lib/music";
 import { store, errorText } from "@/lib/store";
 import { notify } from "@/lib/push";
@@ -69,7 +71,7 @@ export function LetterDialog({ letter, onClose, preview, quick }: { letter: Pick
   }, [read]);
   return (
     <dialog ref={dlg} className="letter" aria-label={`Thư của ${nameOf(settings, letter.author)}`} onClose={onClose}>
-      {theme === "noel" && <Scene />}{theme === "nammoi" && <Hanoi />}<Garland theme={theme} /><Weather only="sky" theme={theme === "thuong" ? "kyniem" : theme} /><SideDecor theme={theme} />
+      {theme === "noel" && <Scene />}{theme === "nammoi" && <Hanoi />}{theme === "tet" && <Que today={todayVN()} />}<Garland theme={theme} /><Weather only="sky" theme={theme === "thuong" ? "kyniem" : theme} /><SideDecor theme={theme} />
       {!read && <button type="button" className="unbox" aria-label="Mở nhanh" onClick={() => setRead(true)}><svg viewBox="-170 -300 340 340" aria-hidden="true"><g className="gift-open"><Box /></g>
         {Array.from({ length: 16 }, (_, i) => <g key={i} transform={`translate(0 -96) rotate(${i * 11 - 82})`}><path className="gift-heart" style={{ animationDelay: `${0.95 + (i % 5) * 0.07}s` }} d={HEART} fill={`var(--o${(i % 3) + 1})`} /></g>)}</svg></button>}
       {read && (

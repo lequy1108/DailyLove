@@ -102,6 +102,7 @@ Mục cuối trên thanh điều hướng mở bảng chọn ở `components/Mor
 ## Vụ án cho hai thám tử
 
 - Map Năm mới (28/12 tới 2/1): cảnh Hà Nội ở `components/Hanoi.tsx`, hai bạn chibi ở `components/Couple.tsx` (đổi tóc, màu áo trong `LOOK`), đếm ngược và màn 0:00 ở `components/NewYear.tsx`. Đèn trời điều ước ở `app/dieu-uoc/page.tsx`, dữ liệu trong `supabase/dieu-uoc.sql` (project DailyLove đã chạy rồi): máy chủ giữ kín lời ước tới 0:00 ngày 1/1.
+- Map Tết (từ 14 ngày trước mùng 1): cảnh Hồ Tây ở `components/Que.tsx`, thêm dần theo ngày âm lịch tính trong `lib/tet.ts`. Bốn trò: `app/li-xi`, `app/banh-chung`, `app/o-an-quan` (luật ở `lib/o-an-quan.ts`), `app/khai-but`. Dữ liệu trong `supabase/tet.sql` (project DailyLove đã chạy rồi): lì xì và khai bút do máy chủ khóa tới 0:00 mùng 1. Bảng ngày Tết có tới 2036, sửa thì sửa cả `lib/dates.ts` và hàm `private.tet_date`.
 - Trang `app/vu-an/page.tsx`, dữ liệu trong `supabase/vu-an.sql` (project DailyLove đã chạy rồi). Người thứ nhất đọc dấu vết, người thứ hai lấy lời khai.
 - Phim chiếu bằng `components/film/Film.tsx`; nhân vật, bối cảnh, đạo cụ vẽ SVG ở `Actors.tsx`, `Sets.tsx`, `Props.tsx`. Cú pháp kịch bản ghi trong `lib/vu-an/types.ts`.
 - Kịch bản ở `lib/vu-an/nu-hon.ts`. **File này có toàn bộ lời giải**, đừng mở nếu còn muốn chơi. Thêm vụ mới thì viết một file cùng dạng rồi thêm vào `lib/vu-an/index.ts`.

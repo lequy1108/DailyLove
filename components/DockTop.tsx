@@ -33,7 +33,7 @@ const TOP: Record<Theme, (year: number) => ReactNode> = {
   </>,
   tet: () => <>
     <path d="M-4 68C30 62 60 56 96 58S160 46 196 50M62 58C74 48 82 40 98 36M128 56c10 4 22 8 34 6" fill="none" stroke="#5a2a1c" strokeWidth="6" strokeLinecap="round" />
-    {[[20, 58, 0.62], [58, 50, 0.78], [98, 34, 0.6], [92, 60, 0.5], [130, 49, 0.72], [166, 62, 0.46], [172, 45, 0.55], [200, 49, 0.42]].map(([x, y, s], i) => <Flower key={i} x={x} y={y} s={s} n={5} c="#ffd23c" m="#e8622c" />)}
+    {[[20, 58, 0.62], [58, 50, 0.78], [98, 34, 0.6], [92, 60, 0.5], [130, 49, 0.72], [166, 62, 0.46], [172, 45, 0.55], [200, 49, 0.42]].map(([x, y, s], i) => <Flower key={i} x={x} y={y} s={s} n={5} c="#ff9dba" m="#ffe08a" />)}
     {[[348, -14], [392, 9]].map(([x, r], i) => <g key={x} transform={`translate(${x} 66) rotate(${r})`}><rect x="-17" y="-46" width="34" height="48" rx="5" fill={i ? "#ff5146" : "#ef3b30"} stroke="#ffd23c" strokeWidth="2" /><path d="M-17-34Q0-22 17-34" fill="none" stroke="#ffd23c" strokeWidth="2" /><circle cy="-18" r="7.500" fill="#ffd23c" /><path d="M0-22v8M-4-18h8" stroke="#ef3b30" strokeWidth="2" strokeLinecap="round" /></g>)}
     {[[322, 60], [418, 61], [370, 63]].map(([x, y]) => <g key={x}><circle cx={x} cy={y} r="8" fill="#ffd23c" stroke="#c98a10" strokeWidth="2" /><rect x={x - 2.500} y={y - 2.500} width="5" height="5" fill="#c98a10" /></g>)}
   </>,

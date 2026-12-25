@@ -3,12 +3,12 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 /* Hà Nội đêm giao thừa: Hồ Gươm, Tháp Rùa, cầu Thê Húc, phố cổ, cầu Long Biên. Khung đất 1600 x 600, bờ xa ở y = 384, bờ gần ở y = 535.
    Màu đổi theo giờ qua data-sky, xem phần "Hà Nội" trong globals.css. */
-const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-const n1 = (n: number) => Math.round(n * 10) / 10;
-const late = (s: number): CSSProperties => ({ animationDelay: `${n1(-s)}s` });
+export const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+export const n1 = (n: number) => Math.round(n * 10) / 10;
+export const late = (s: number): CSSProperties => ({ animationDelay: `${n1(-s)}s` });
 /** Màu vật thể, tối dần theo --toi khi trời về đêm */
-const c = (hex: string, k = 1): CSSProperties => ({ fill: `color-mix(in srgb, ${hex}, var(--bong) calc(var(--toi) * ${k}))` });
-const s = (hex: string, k = 1): CSSProperties => ({ stroke: `color-mix(in srgb, ${hex}, var(--bong) calc(var(--toi) * ${k}))` });
+export const c = (hex: string, k = 1): CSSProperties => ({ fill: `color-mix(in srgb, ${hex}, var(--bong) calc(var(--toi) * ${k}))` });
+export const s = (hex: string, k = 1): CSSProperties => ({ stroke: `color-mix(in srgb, ${hex}, var(--bong) calc(var(--toi) * ${k}))` });
 const stars = (() => { const r = rnd(97); return [0, 1, 2].map(() => Array.from({ length: 24 }, () => { const x = n1(r() * 1600), y = n1(r() * 430), q = n1(0.8 + r() * 1.5); return `M${x - q} ${y}a${q} ${q} 0 1 0 ${q * 2} 0a${q} ${q} 0 1 0 ${-q * 2} 0`; }).join("")); })();
 
 // ---------- Nhà cao tầng phía xa ----------
@@ -104,7 +104,7 @@ const Temple = () => (
 // ---------- Người qua đường ----------
 const Spin = ({ x, r }: { x: number; r: number }) => <g transform={`translate(${x} ${-r})`}><g className="banh-xe"><circle r={r - 1.5} fill="none" stroke="#2f333d" strokeWidth="3" /><path d={`M${-r + 2} 0H${r - 2}M0 ${-r + 2}V${r - 2}`} stroke="#9aa3b2" strokeWidth="1.200" /></g></g>;
 const Rider = ({ x, y, shirt }: { x: number; y: number; shirt: string }) => <g transform={`translate(${x} ${y})`}><path d="M-6 0Q-8-20 2-24l8 4Q8-8 6 0Z" style={c(shirt, 0.45)} /><path d="M4-19 20-9" strokeWidth="5" strokeLinecap="round" style={s(shirt, 0.45)} /><path d="M0-2Q14-2 10 14" fill="none" strokeWidth="6" strokeLinecap="round" style={s("#3a4562", 0.4)} /><circle cx="6" cy="-32" r="8" style={c("#f7c9a4", 0.25)} /><path d="M-10-34Q6-52 22-34Q6-29-10-34Z" style={c("#e6cf96", 0.35)} /></g>;
-const FlowerBike = () => <g><Spin x={0} r={14} /><Spin x={52} r={14} /><path d="M0-14 16-34H42L52-14M16-34 26-12 42-34M26-12H0M42-34l-2-10h8" fill="none" strokeWidth="3" strokeLinejoin="round" style={s("#c0392b", 0.4)} /><Rider x={18} y={-38} shirt="#5c7fb8" /><path d="M-24-34H8l-5 18h-22Z" style={c("#c79a5a", 0.45)} />{[[-22, -38, "#ff8fb0"], [-12, -44, "#ffd34e"], [-2, -46, "#ff6b5e"], [6, -38, "#fff"], [-15, -36, "#ff6b5e"], [-5, -37, "#ff8fb0"]].map(([x, y, f], i) => <g key={i}><path d={`M${x} ${y}l2 9`} stroke="#4d8b57" strokeWidth="2" /><circle cx={x as number} cy={y as number} r="6" style={c(f as string, 0.3)} /><circle cx={x as number} cy={y as number} r="2" fill="#fff6c9" /></g>)}</g>;
+export const FlowerBike = () => <g><Spin x={0} r={14} /><Spin x={52} r={14} /><path d="M0-14 16-34H42L52-14M16-34 26-12 42-34M26-12H0M42-34l-2-10h8" fill="none" strokeWidth="3" strokeLinejoin="round" style={s("#c0392b", 0.4)} /><Rider x={18} y={-38} shirt="#5c7fb8" /><path d="M-24-34H8l-5 18h-22Z" style={c("#c79a5a", 0.45)} />{[[-22, -38, "#ff8fb0"], [-12, -44, "#ffd34e"], [-2, -46, "#ff6b5e"], [6, -38, "#fff"], [-15, -36, "#ff6b5e"], [-5, -37, "#ff8fb0"]].map(([x, y, f], i) => <g key={i}><path d={`M${x} ${y}l2 9`} stroke="#4d8b57" strokeWidth="2" /><circle cx={x as number} cy={y as number} r="6" style={c(f as string, 0.3)} /><circle cx={x as number} cy={y as number} r="2" fill="#fff6c9" /></g>)}</g>;
 const Cyclo = () => <g><Spin x={0} r={15} /><Spin x={62} r={12} /><Spin x={74} r={12} /><path d="M0-15 14-40M0-15H40M14-40H34L42-18" fill="none" strokeWidth="3" style={s("#2f8272", 0.4)} /><Rider x={12} y={-42} shirt="#d8a33a" /><path d="M36-16H80l-3-14H58l-4-18H38Z" style={c("#c0392b", 0.4)} /><path d="M36-46Q42-72 72-66l2 7Q56-62 50-46Z" style={c("#e2503f", 0.4)} /><path d="M38-16H82" strokeWidth="3" style={s("#d8a33a", 0.4)} /><g transform="translate(61 -31)"><path d="M-6 3Q-6-12 3-13T10 3Z" style={c("#ffe0e8", 0.3)} /><circle cx="3" cy="-19" r="7" style={c("#f7c9a4", 0.25)} /><path d="M-5-17Q-6-28 4-27T10-20Q2-23-2-20L-3-10Z" style={c("#3a2620", 0.3)} /></g></g>;
 /** Khinh khí cầu: các múi vải cùng chụm ở đỉnh và miệng, k là bề ngang của múi so với quả bóng */
 const gore = (k: number) => { const x = (v: number) => n1(v * k); return `M0-112C${x(30)}-112 ${x(47)}-92 ${x(47)}-68 ${x(47)}-46 ${x(24)}-32 ${x(12)}-16H${x(-12)}C${x(-24)}-32 ${x(-47)}-46 ${x(-47)}-68 ${x(-47)}-92 ${x(-30)}-112 0-112Z`; };

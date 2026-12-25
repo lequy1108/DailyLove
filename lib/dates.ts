@@ -1,7 +1,7 @@
 import type { Settings, Slot } from "./types";
 
 // Mùng 1 Tết theo giờ Việt Nam
-const TET = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-02", "2031-01-23",
+export const TET = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-02", "2031-01-23",
   "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08", "2036-01-28"];
 
 export const todayVN = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());

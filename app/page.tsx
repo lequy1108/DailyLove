@@ -6,6 +6,7 @@ import { HeroArt } from "@/components/SideDecor";
 import { Hang } from "@/components/Hang";
 import { GiftArea } from "@/components/Letter";
 import { NewYearCard } from "@/components/NewYear";
+import { TetCard } from "@/components/TetCard";
 import { PushInvite } from "@/components/PushCard";
 import { store, errorText } from "@/lib/store";
 import { daysBetween, showDate, upcoming } from "@/lib/dates";
@@ -34,7 +35,7 @@ export default function Home() {
         <ul className="next">{upcoming(s, today).slice(0, 4).map((u) => <li key={u.label}><span>{u.label}<small>{showDate(u.date)}</small></span><b>{u.left === 0 ? "Hôm nay" : `${u.left} ngày`}</b></li>)}</ul>
       </section>
       </div>
-      {theme === "nammoi" && <NewYearCard />}
+      {theme === "nammoi" && <NewYearCard />}{theme === "tet" && <TetCard />}
       <PushInvite />
       {err && <p className="err" role="alert">{err}</p>}
       {waiting > 0 && <Link className="notice" href="/thu-toi"><span>{nameOf(s, me === "a" ? "b" : "a")} có {waiting} lời thú tội đang chờ bạn phán xử</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></Link>}
