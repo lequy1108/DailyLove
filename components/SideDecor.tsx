@@ -40,7 +40,7 @@ const Lantern = ({ y, x, s = 1, k }: At & { k: number }) => (
     <g transform={`translate(0 ${y}) scale(${s})`}><rect x="-18" width="36" height="10" rx="4" fill="#ffd23c" /><ellipse cy="48" rx="48" ry="42" fill="#ef3b30" /><path d="M0 8v80M-24 12q-20 36 0 72M24 12q20 36 0 72" stroke="#ffd23c" strokeWidth="3" fill="none" /><rect x="-18" y="86" width="36" height="10" rx="4" fill="#ffd23c" /><path d="M-9 96v34M0 96v44M9 96v34" stroke="#ffd23c" strokeWidth="4" strokeLinecap="round" /></g></g></g>);
 
 /** Cành đào buông từ góc trên, và lúc nào thì nhóm bếp nồi bánh */
-const Branch = () => <g className="d-hang"><g transform="translate(-14 6) rotate(118) scale(1.35)"><Peach full={0.92} seed={12} /></g></g>;
+const Branch = () => <g className="canh-dao"><g transform="translate(-14 6) rotate(118) scale(1.35)"><Peach full={0.92} seed={12} /></g></g>;
 const cooking = () => { const { off } = tetSeason(); return off < -20 || (off >= -3 && off < 0); };
 /** Luống hoa xếp hình số năm */
 const YearBed = () => <g>

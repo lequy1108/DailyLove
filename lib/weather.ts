@@ -18,7 +18,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   const kind = FALL[theme], S = sky.getContext("2d")!, G = front?.getContext("2d") ?? null, snowy = theme === "noel" && !!G;
   const css = getComputedStyle(document.documentElement), colors = theme === "tet" ? ["#ff9dba", "#ffc4d4", "#f2668e"] : ["--o1", "--o2", "--o3"].map((v) => css.getPropertyValue(v).trim() || "#fff");
   const petal = new Path2D(PETAL), heart = new Path2D(HEART);
-  let w = 0, h = 0, raf = 0, last = 0, t = R() * 100, gust = 0, wind = 0, bits: Bit[] = [], litter: Bit[] = [], flakes: Flake[] = [];
+  let w = 0, h = 0, raf = 0, last = 0, t = R() * 100, breeze = t + 5, gust = 0, wind = 0, bits: Bit[] = [], litter: Bit[] = [], flakes: Flake[] = [];
   const later: { at: number; f(): void }[] = [], lights: { x: number; y: number; r: number; life: number }[] = [];
 
   // ---------- Bông tuyết mềm, vẽ sẵn một lần cho nhẹ máy ----------
@@ -85,7 +85,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
     const wide = nw !== w; w = nw; h = nh;
     const k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.5e6 / (w * h)));
     for (const [c, g] of [[sky, S], [front, G]] as const) if (c && g) { c.width = Math.round(w * k); c.height = Math.round(h * k); g.setTransform(k, 0, 0, k, 0, 0); }
-    if (wide) { const n = kind === "tuyet" ? Math.min(240, 58 + w / 8) : kind ? Math.min(46, 14 + w / 48) : 0; flakes = reduced ? [] : Array.from({ length: Math.round(n) }, () => fresh(true)); }
+    if (wide) { const n = kind === "tuyet" ? Math.min(240, 58 + w / 8) : theme === "tet" ? Math.min(74, 24 + w / 34) : kind ? Math.min(46, 14 + w / 48) : 0; flakes = reduced ? [] : Array.from({ length: Math.round(n) }, () => fresh(true)); }
     if (snowy) buildGround();
   };
   const solid = (g: CanvasRenderingContext2D, k: Kind | Bit["k"], x: number, y: number, s: number, a: number, flip: number, c: string) => {
@@ -95,6 +95,8 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   };
   const drawSky = (dt: number) => {
     S.clearRect(0, 0, w, h);
+    // Tết: lâu lâu có một cơn gió, cánh đào rụng nhiều hơn rồi bay ngang phố
+    if (theme === "tet" && !reduced && t > breeze) { breeze = t + between(9, 16); gust = between(90, 170); for (let i = 0; i < 16; i++) after(R() * 2.4, () => bit({ x: between(-40, w * 0.7), y: between(-20, h * 0.3), vx: between(40, 130), vy: between(10, 50), g: 16, drag: 0.25, r: between(0.6, 1.1), c: pick(colors), k: "canh", max: 7, flutter: between(24, 60) })); }
     gust *= Math.exp(-dt * 0.5); wind = 14 * Math.sin(t * 0.13) + 9 * Math.sin(t * 0.41 + 2) + gust;
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i], up = kind === "tim" ? -1 : 1, v = kind === "tuyet" ? 16 + f.z * 62 : 20 + f.z * 26;

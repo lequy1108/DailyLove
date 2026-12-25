@@ -37,7 +37,6 @@ export function NewYearPlay() {
       else if (kind === "de") { jump(what!.querySelector(".de"), [0, -30, 0, -16, 0].map((n, i) => ({ transform: `translateY(${n}px) rotate(${i % 2 ? -8 : 0}deg)` })), 1100); ding(4); }
       else if (kind === "lan") { jump(what!.querySelector(".lan-dau"), [0, -26, 4, -20, 0].map((n, i) => ({ transform: `translateY(${n}px) rotate(${i % 2 ? -20 : 10}deg)` })), 1300); jump(what!.querySelector(".ong-dia"), [0, 180, 360].map((d) => ({ transform: `rotateY(${d}deg)` })), 1100); ding(2); setTimeout(() => ding(5), 220); }
       else if (kind === "tao") ding(3);
-      else if (kind === "thuyen") { jump(what!.querySelector(".thien-nga"), [0, 7, -6, 4, -2, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 2200); ding(3); }
       else if (kind === "dao") { jump(what!.querySelector(".cay-dao"), [0, 3, -3, 2, -1, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 1300); const r = what!.getBoundingClientRect(); shoot({ k: "dao", x: r.left + r.width / 2, y: r.top + r.height * 0.4, w: r.width }); ding(1); }
       else if (kind === "noi") { const r = what!.getBoundingClientRect(); shoot({ k: "lua", x: r.left + r.width / 2, y: r.bottom - r.height * 0.12 }); ding(0); }
       else { count++; shoot({ k: "hoa", x, y, p: held < 0.4 ? 0.85 : Math.min(2, 0.9 + held * 0.6), s: held > 1.3 || count % 5 === 0 ? "tim" : undefined }); }
