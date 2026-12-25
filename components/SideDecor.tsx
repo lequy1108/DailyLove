@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Theme } from "@/lib/dates";
+import { newYear } from "@/lib/nam-moi";
+import { Couple } from "./Couple";
 
 /* Cảnh trang trí hai bên trên màn hình rộng. Mỗi cảnh vẽ trong khung 320 x 640, chân ở y = 640. */
 type At = { x: number; y: number; s?: number };
@@ -31,11 +33,19 @@ export const Pine = ({ c, snow = true, ...p }: At & { c: string; snow?: boolean 
     <path d="M0-330C8-300 34-268 52-250q-14 4-24 2c10 24 32 46 54 60q-18 6-32 2c12 26 38 56 66 72-6 14-28 18-46 14 8 26 22 42 40 54-8 14-60 20-110 20s-102-6-110-20c18-12 32-28 40-54-18 4-40 0-46-14 28-16 54-46 66-72q-14 4-32-2c22-14 44-36 54-60q-10 2-24-2C-34-268-8-300 0-330Z" fill={c} />
     {snow && <path d="M0-330c6 24 22 48 38 66-10 8-16-4-24 2s-14 6-20-2-16 4-26-4c14-16 26-38 32-62ZM-66-186q14 14 26 4 14 14 30 2 16 12 30-2 14 12 34-2l28 32q-22 12-34-2-16 16-34 0-20 16-36 0-18 14-34 0-18 12-38 0Z" fill="#fff" opacity=".9" />}</g>);
 const Pot = ({ c, ...p }: At & { c: string }) => <g transform={at(p)}><path d="M-52-78H52L40-6q-1 6-8 6h-64q-7 0-8-6Z" fill={c} /><rect x="-60" y="-94" width="120" height="24" rx="9" fill={c} /><path d="M-52-70H52" stroke="#0002" strokeWidth="4" /></g>;
-const Burst = ({ c, ...p }: At & { c: string }) => (
-  <g transform={at(p)}><g className="d-burst" style={delay((p.x + p.y) % 6)}>{Array.from({ length: 12 }, (_, i) => <g key={i} transform={`rotate(${i * 30})`}><path d="M0-22V-52" stroke={c} strokeWidth="5" strokeLinecap="round" /><circle cy={i % 2 ? -66 : -74} r="4" fill={c} /></g>)}</g></g>);
 const Lantern = ({ y, x, s = 1, k }: At & { k: number }) => (
   <g transform={`translate(${x} 0)`}><g className="d-hang" style={delay(k)}><path d={`M0-600V${y}`} stroke="#ffd23c" strokeWidth="2" />
     <g transform={`translate(0 ${y}) scale(${s})`}><rect x="-18" width="36" height="10" rx="4" fill="#ffd23c" /><ellipse cy="48" rx="48" ry="42" fill="#ef3b30" /><path d="M0 8v80M-24 12q-20 36 0 72M24 12q20 36 0 72" stroke="#ffd23c" strokeWidth="3" fill="none" /><rect x="-18" y="86" width="36" height="10" rx="4" fill="#ffd23c" /><path d="M-9 96v34M0 96v44M9 96v34" stroke="#ffd23c" strokeWidth="4" strokeLinecap="round" /></g></g></g>);
+
+/** Luống hoa xếp hình số năm */
+const YearBed = () => <g>
+  <path d="M8 640Q14 604 60 606H250Q300 606 306 640Z" fill="#4f9458" />{Array.from({ length: 22 }, (_, i) => <circle key={i} cx={22 + i * 13} cy={622 + ((i * 7) % 11)} r="6" fill={["#ff6b5e", "#ffd34e", "#fff", "#ff8fb0"][i % 4]} />)}
+  {String(newYear()).split("").map((n, i) => <g key={i} className="d-float" style={delay(i * 1.3)}><text x={58 + i * 62} y="606" textAnchor="middle" fontSize="92" fontWeight="900" fill="#ffd34e" stroke="#e8452f" strokeWidth="9" strokeLinejoin="round" paintOrder="stroke">{n}</text></g>)}
+</g>;
+/** Chùm bóng bay buộc bên hồ */
+const Bunch = () => <g transform="translate(292 612)"><g className="d-sway">
+  {[[-34, -190, "#e8452f", 0], [2, -214, "#ffd34e", 1], [32, -180, "#1fa596", 0], [-14, -160, "#ff8fb0", 2], [18, -146, "#ffb627", 0]].map(([x, y, f, k], i) => <g key={i}><path d={`M0 0Q${(x as number) * 0.2} ${(y as number) * 0.5} ${x} ${(y as number) + 26}`} fill="none" stroke="#b8a68c" strokeWidth="1.500" /><g transform={`translate(${x} ${y})`}>{k === 1 ? <path d="M0-26 7-9 26-8 11 4 16 22 0 12-16 22-11 4-26-8-7-9Z" fill={f as string} stroke={f as string} strokeWidth="6" strokeLinejoin="round" /> : k === 2 ? <path d={HEART} transform="scale(.8)" fill={f as string} /> : <><ellipse rx="22" ry="26" fill={f as string} /><path d="M-4 25h8l-4-5Z" fill={f as string} /></>}<ellipse cx="-8" cy="-10" rx="4" ry="7" fill="#fff" opacity=".45" transform="rotate(20)" /></g></g>)}
+</g></g>;
 
 const L: Record<Theme, ReactNode> = {
   noel: <>
@@ -46,9 +56,8 @@ const L: Record<Theme, ReactNode> = {
     <Gift x={196} y={620} c="#ff6056" b="#fff" w={84} h={62} /><Gift x={14} y={626} c="#ffa855" b="#ff6056" w={64} h={46} />
   </>,
   nammoi: <>
-    <Burst x={120} y={130} s={1.35} c="#ffd34e" /><Burst x={236} y={262} s={0.9} c="#ff7a59" /><Burst x={62} y={330} s={0.75} c="#6fe0d2" />
-    <path d="M0 640V500h52v-46h44v70h34v-110l24-26 24 26v84h36v-38h46v72h34v36h26v72Z" fill="#2c3063" />
-    {[[64, 474], [78, 474], [64, 498], [146, 430], [160, 430], [146, 456], [160, 480], [228, 484], [244, 484], [228, 510], [18, 524], [34, 548], [276, 560]].map(([x, y], i) => <rect key={i} className="d-blink" style={delay(i)} x={x} y={y} width="8" height="12" rx="2" fill="#ffd34e" />)}
+    <g transform="translate(168 636) scale(1.06)"><Couple /></g>
+    <Star x={36} y={300} c="var(--o1)" s={0.8} /><Star x={250} y={250} c="var(--o2)" s={0.6} /><Star x={120} y={180} c="var(--o3)" s={0.7} />
   </>,
   tet: <>
     <Lantern x={56} y={120} k={1} s={0.95} /><Lantern x={150} y={40} k={3} s={0.7} />
@@ -98,11 +107,7 @@ const R: Record<Theme, ReactNode> = {
     <path d="M0 640q40-46 140-58t180 18v40H0Z" fill="#fff" />
     {SnowPals}
   </>,
-  nammoi: <>
-    <Burst x={206} y={120} s={1.1} c="#6fe0d2" /><Burst x={92} y={220} s={1.35} c="#ff7a59" /><Burst x={246} y={336} s={0.8} c="#ffd34e" />
-    <path d="M0 640v-96h40v-54h50v34h30V420h56v104h28v-84h48v60h34v-30h34v170Z" fill="#2c3063" />
-    {[[52, 506], [70, 506], [52, 530], [134, 440], [152, 440], [134, 466], [152, 492], [216, 458], [232, 458], [216, 484], [296, 492], [12, 566], [266, 530]].map(([x, y], i) => <rect key={i} className="d-blink" style={delay(i * 1.3)} x={x} y={y} width="8" height="12" rx="2" fill="#ffd34e" />)}
-  </>,
+  nammoi: <><Bunch /><YearBed /></>,
   tet: <>
     <Lantern x={250} y={90} k={2} s={0.95} /><Lantern x={158} y={30} k={4} s={0.7} />
     {[["An", "khang", 42], ["Thịnh", "vượng", 172]].map(([a, b, x]) => <g key={a} transform={`translate(${x} 250)`}><rect width="92" height="170" rx="10" fill="#ef3b30" stroke="#ffd23c" strokeWidth="4" /><rect x="-8" y="-8" width="108" height="16" rx="8" fill="#ffd23c" /><rect x="-8" y="162" width="108" height="16" rx="8" fill="#ffd23c" /><text x="46" y="78" textAnchor="middle" fontSize="27" fontWeight="800" fill="#ffd23c">{a}</text><text x="46" y="112" textAnchor="middle" fontSize="27" fontWeight="800" fill="#ffd23c">{b}</text></g>)}
@@ -147,7 +152,7 @@ export function SideDecor({ theme }: { theme: Theme }) {
 
 /* Khung cắt gọn từ cảnh bên phải, đặt cạnh số ngày trên điện thoại */
 const CROP: Record<Theme, string> = {
-  noel: "0 326 350 320", nammoi: "20 34 280 370", tet: "14 232 292 414", valentine: "20 384 280 262", hoa: "0 190 320 456",
+  noel: "0 326 350 320", nammoi: "0 0 236 210", tet: "14 232 292 414", valentine: "20 384 280 262", hoa: "0 190 320 456",
   sinhnhat: "8 358 304 288", kyniem: "14 384 292 262", thuong: "10 336 310 308",
 };
 const GROUND: Partial<Record<Theme, string>> = { noel: "#fff", hoa: "#a9cf9c" };
@@ -156,7 +161,7 @@ export function HeroArt({ theme }: { theme: Theme }) {
   return (
     <svg className="hero-art" viewBox={CROP[theme]} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       {theme === "noel" && <ellipse cx="174" cy="618" rx="174" ry="26" fill={ground} />}
-      {theme === "noel" ? SnowPals : R[theme]}
+      {theme === "noel" ? SnowPals : theme === "nammoi" ? <g transform="translate(118 206)"><Couple /></g> : R[theme]}
       {theme === "hoa" && <ellipse cx="160" cy="632" rx="158" ry="14" fill={ground} />}
     </svg>
   );

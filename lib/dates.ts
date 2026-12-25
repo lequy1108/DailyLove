@@ -52,8 +52,8 @@ export function themeFor(today: string, s?: Settings): Theme {
   if (s && [s.birthdayA, s.birthdayB].some((b) => b && b.slice(5) === md)) return "sinhnhat";
   if (md >= "02-12" && md <= "02-14") return "valentine"; // ưu tiên hơn Tết khi trùng
   if (TET.some((t) => { const d = daysBetween(t, today); return d >= -14 && d <= 7; })) return "tet";
-  if (md >= "12-10" && md <= "12-26") return "noel";
-  if (md >= "12-30" || md <= "01-02") return "nammoi";
+  if (md >= "12-10" && md <= "12-27") return "noel";
+  if (md >= "12-28" || md <= "01-02") return "nammoi";
   if ((md >= "03-05" && md <= "03-08") || (md >= "10-17" && md <= "10-20")) return "hoa";
   return "thuong";
 }

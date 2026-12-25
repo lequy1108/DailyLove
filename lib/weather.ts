@@ -1,5 +1,5 @@
 import type { Theme } from "./dates";
-import { ground, type Shot } from "./scene";
+import { boom, ground, type Burst, type Shot } from "./scene";
 import { drawRoll } from "./roll";
 
 /** Hiệu ứng theo chủ đề, vẽ bằng canvas: thứ rơi trên trời (nằm sau nội dung), lớp tuyết ở đáy và các trò bấm nút (nằm trước). */
@@ -9,7 +9,7 @@ export const actions: Record<Theme, string> = {
   noel: "Dọn tuyết", tet: "Đốt pháo", nammoi: "Bắn pháo hoa", valentine: "Thả tim bay", kyniem: "Thả tim bay", hoa: "Gọi gió", sinhnhat: "Bắn pháo giấy", thuong: "Gọi mèo",
 };
 type Flake = { x: number; y: number; z: number; r: number; a: number; spin: number; p: number; c: string; star: boolean };
-type Bit = { x: number; y: number; vx: number; vy: number; g: number; drag: number; r: number; life: number; max: number; a: number; spin: number; c: string; k: "bui" | "vun" | "tia" | "giay" | "canh" | "tim" | "qua"; flutter?: number };
+type Bit = { x: number; y: number; vx: number; vy: number; g: number; drag: number; r: number; life: number; max: number; a: number; spin: number; c: string; k: "bui" | "vun" | "tia" | "giay" | "canh" | "tim" | "qua" | "sao"; flutter?: number };
 const R = Math.random, between = (a: number, b: number) => a + R() * (b - a), pick = <T,>(l: T[]) => l[Math.floor(R() * l.length)];
 const PETAL = "M0-8C7-4 6 5 0 8-6 5-7-4 0-8Z", HEART = "M0 8C-12-1-9-9-3.500-9-1-9 0-7 0-6 0-7 1-9 3.500-9 9-9 12-1 0 8Z", KEY = "tuyet-day";
 const FULL_AWAY = 6 * 3600, FULL_OPEN = 200; // giây để tuyết đầy: khi đóng app, khi đang mở
@@ -117,10 +117,28 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   // ---------- Trò bấm nút ----------
   const bit = (b: Partial<Bit> & Pick<Bit, "x" | "y" | "k">) => { const max = b.max ?? 1; bits.push({ vx: 0, vy: 0, g: 0, drag: 0.6, r: 1, a: R() * 6.3, spin: between(-6, 6), c: "#fff", ...b, max, life: max }); };
   const after = (s: number, f: () => void) => later.push({ at: t + s, f });
-  const shell = (x: number, y: number) => {
-    const c = pick(["#ffd34e", "#ff7a59", "#6fe0d2", "#ff8fc7", "#9db4ff"]), c2 = pick(["#fff", c, "#ffe9a8"]), n = 96, v = between(190, 310);
-    for (let i = 0; i < 12; i++) after(i * 0.045, () => bit({ x: x + between(-2, 2), y: h - (h - y) * ((i + 1) / 12) ** 0.7, vy: 30, r: 1.6, c: "#ffe9a8", k: "tia", max: 0.35 }));
-    after(0.55, () => { lights.push({ x, y, r: 190, life: 1 }); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, s = v * (i % 3 ? between(0.86, 1) : between(0.4, 0.62)); bit({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 95, drag: 1.5, r: 2.7, c: i % 3 ? c : c2, k: "tia", max: between(1.1, 1.8) }); } });
+  const HOA = ["#ffd34e", "#ff7a59", "#6fe0d2", "#ff8fc7", "#9db4ff", "#b8f36a"], HOA_NGAY = ["#e8452f", "#f08a00", "#0f9a8a", "#d63384", "#4a5fd0", "#c22b7a"]; // trời sáng thì màu đậm hơn để nhìn rõ
+  /** Các điểm tạo thành chữ, gốc ở giữa */
+  const letters = (text: string, wide: number) => {
+    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true })!, W = Math.round(wide); let f = Math.min(170, wide * 0.42); const font = () => { g.font = `900 ${f}px "Nunito Variable",sans-serif`; };
+    font(); f *= Math.min(1, (wide * 0.94) / g.measureText(text).width); c.width = W; c.height = Math.ceil(f * 1.5); font(); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, W / 2, c.height / 2);
+    const d = g.getImageData(0, 0, W, c.height).data, l: number[][] = [], gap = Math.max(4, f / 17); for (let y = 0; y < c.height; y += gap) for (let x = 0; x < W; x += gap) if (d[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) l.push([x - W / 2, y - c.height / 2]);
+    return l;
+  };
+  /** Một quả pháo hoa: vệt bay lên rồi nở ở (x, y). p là độ lớn, k là kiểu nở */
+  const shell = (x: number, y: number, p = 1, k?: Burst, text = "") => {
+    const day = theme === "nammoi" && document.documentElement.dataset.sky === "ngay", pool = day ? HOA_NGAY : HOA, c = pick(pool), c2 = pick(day ? pool : ["#fff", c, "#ffe9a8"]), kind = k ?? pick<Burst>(["cau", "cau", "lieu", "vong", "tim"]);
+    for (let i = 0; i < 12; i++) after(i * 0.045, () => bit({ x: x + between(-2, 2), y: h - (h - y) * ((i + 1) / 12) ** 0.7, vy: 30, r: 1.6, c: day ? c : "#ffe9a8", k: "tia", max: 0.35 }));
+    after(0.55, () => {
+      if (bits.length > 1500 && kind !== "chu") return; lights.push({ x, y, r: 190 * p, life: day ? 0.3 : 1 }); if (theme === "nammoi") boom(p);
+      const dot = (vx: number, vy: number, o: Partial<Bit>) => bit({ x, y, vx, vy, g: 95, drag: 1.5, r: 2.7, c, k: "tia", max: between(1.1, 1.8), ...o });
+      if (kind === "chu") { for (const [a, b] of letters(text, Math.min(w * 0.92, 900))) dot(a * 2.6, b * 2.6, { g: 5, drag: 2.6, r: 3, c: pick([c, c2, "#fff"]), k: "sao", max: between(2.8, 4) }); return; }
+      if (kind === "tim") { const n = 84, q = 6.2 * p * (w < 700 ? 0.8 : 1); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, X = 16 * Math.sin(a) ** 3, Y = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)), m = i % 4 ? 1 : between(0.3, 0.8); dot(X * q * 2.4 * m, Y * q * 2.4 * m, { g: 12, drag: 2.4, r: 3, c: i % 4 ? (day ? "#e0245e" : "#ff5f8f") : "#ffc2d4", k: "sao", max: between(1.7, 2.5) }); } return; }
+      const v = between(190, 310) * p, n = Math.round(96 * Math.min(1.5, 0.7 + p * 0.35));
+      if (kind === "lieu") for (let i = 0; i < n; i++) { const a = R() * 6.283, s = v * Math.sqrt(R()) * 0.95; dot(Math.cos(a) * s, Math.sin(a) * s - 40, { g: 70, drag: 1.15, r: 2.2, c: day ? "#d98a00" : pick(["#ffcf5c", "#ffe2a0", "#ffb84d"]), max: between(1.9, 3) }); }
+      else if (kind === "vong") for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, q = i % 2; dot(Math.cos(a) * v * (q ? 1.05 : 0.5), Math.sin(a) * v * (q ? 0.62 : 0.5), { c: q ? c : c2 }); }
+      else for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, s = v * (i % 3 ? between(0.86, 1) : between(0.4, 0.62)); dot(Math.cos(a) * s, Math.sin(a) * s, { c: i % 3 ? c : c2 }); }
+    });
   };
   let running = false;
   const act = () => {
@@ -141,7 +159,10 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
   const balls: { x0: number; y0: number; x: number; y: number; f: number }[] = [], splats: { x: number; y: number; v: number; life: number; dots: number[][] }[] = [];
   const rolls: { x: number; y: number; r: number; vx: number; vy: number; a: number }[] = [];
   const shot = (s: Shot) => {
-    if (!snowy || reduced) return;
+    if (reduced) return;
+    if (s.k === "hoa") { shell(s.x, s.y, s.p, s.s, s.text); return; }
+    if (s.k === "tim") { for (let i = 0; i < 9; i++) after(i * 0.06, () => bit({ x: s.x + between(-34, 34), y: s.y, vx: between(-30, 30), vy: between(-190, -90), g: -6, drag: 0.7, r: between(0.7, 1.7), a: between(-0.4, 0.4), spin: between(-0.4, 0.4), c: pick(["#ff5f8f", "#ff8fb0", "#e8452f"]), k: "tim", max: 2.4, flutter: 20 })); return; }
+    if (!snowy) return;
     if (s.k === "bong") { if (balls.length < 6) balls.push({ x0: w / 2 + between(-90, 90), y0: h + 40, x: s.x, y: s.y, f: 0 }); }
     else if (s.k === "lan") rolls.push({ ...s });
     else if (s.k === "van") bit({ x: s.x, y: s.y, vx: s.v * between(0.2, 1.4), vy: between(-130, -40), g: 520, r: between(1, 2.8), k: "vun", max: 0.8 });
@@ -234,6 +255,7 @@ export function startWeather(sky: HTMLCanvasElement, front: HTMLCanvasElement | 
       if (b.k === "bui") { const r = b.r * (1.8 - f * 0.9); G.globalAlpha = f * 0.42; G.drawImage(far, b.x - r, b.y - r, r * 2, r * 2); }
       else if (b.k === "vun") { G.globalAlpha = Math.min(1, f * 2); G.drawImage(near, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); if (b.vy > 0 && snowy && b.y > h - (col[Math.floor(b.x / STEP)] ?? 0)) continue; }
       else if (b.k === "qua") { G.globalAlpha = Math.min(1, f * 5); G.save(); G.translate(b.x, b.y); G.rotate(Math.sin(b.life * 2 + b.spin) * 0.35); G.scale(b.r, b.r); G.strokeStyle = "#ffffffb0"; G.lineWidth = 1; G.beginPath(); G.moveTo(-9, -9); G.lineTo(-13, -26); G.moveTo(9, -9); G.lineTo(13, -26); G.stroke(); G.fillStyle = "#fff"; G.beginPath(); G.arc(0, -25, 16, Math.PI, 0); G.closePath(); G.fill(); G.fillStyle = b.c; G.fillRect(-9, -9, 18, 18); G.fillStyle = "#fff"; G.fillRect(-2, -9, 4, 18); G.fillRect(-9, -2, 18, 4); G.restore(); if (b.y > h - 14) continue; }
+      else if (b.k === "sao") { G.globalAlpha = Math.min(1, f * 2.2) * (f < 0.45 ? 0.55 + 0.45 * Math.sin(b.life * 26 + b.spin * 9) : 1); G.fillStyle = b.c; G.beginPath(); G.arc(b.x, b.y, b.r * (0.5 + f * 0.5), 0, 6.3); G.fill(); }
       else if (b.k === "tia") { G.globalAlpha = Math.min(1, f * 1.6); G.strokeStyle = b.c; G.lineWidth = b.r; G.lineCap = "round"; G.beginPath(); G.moveTo(b.x, b.y); G.lineTo(px - b.vx * 0.075, py - b.vy * 0.075); G.stroke(); }
       else {
         G.globalAlpha = Math.min(1, f * 4); solid(G, b.k, b.x, b.y, b.r, b.a, b.k === "tim" ? 1 : Math.cos(b.life * 7 + b.spin), b.c);

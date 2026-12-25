@@ -1,8 +1,7 @@
 "use client";
 import { useEffect } from "react";
-import { ding, shoot } from "@/lib/scene";
+import { ding, inside, shoot, SKIP, toWindow } from "@/lib/scene";
 
-const SKIP = ".roll,.case,a,button,input,textarea,select,label,summary,dialog,[popover],.card,.next,.mails,.hang li,.notice,.dock,.conf,form,[role=button]";
 const COLORS = ["#ffdf69", "#ff6056", "#61f9d7", "#ffa855"];
 
 /** Chạm vào cảnh Noel: người tuyết vẫy tay, cây rung, đèn kêu, nhà bật đèn, chỗ trống thì ném cầu tuyết. */
@@ -10,7 +9,6 @@ export function SnowPlay() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let hits = 0, at = 0, hatOff = false;
-    const inside = (el: Element, x: number, y: number, trim = 0) => { const r = el.getBoundingClientRect(), t = r.width * trim; return r.width > 0 && x > r.left + t && x < r.right - t && y > r.top && y < r.bottom; };
     const snowman = (el: Element) => {
       const now = Date.now(); hits = now - at < 5000 ? hits + 1 : 1; at = now;
       el.querySelector(".sp-tay")?.animate([0, -34, 6, -34, 6, -20, 0].map((d) => ({ transform: `rotate(${d}deg)` })), { duration: 1300, easing: "ease-in-out" });
@@ -31,8 +29,7 @@ export function SnowPlay() {
       if (bulb) { const b = bulb as Element; b.classList.toggle("off"); ding(Number(b.getAttribute("data-bong"))); b.animate([1, 1.45, 1].map((s) => ({ transform: `scale(${s})` })), { duration: 380, easing: "ease-out" }); return; }
       const hit = [...document.querySelectorAll("[data-cham]")].filter((el) => !el.closest("dialog")).reverse().filter((el) => inside(el, x, y, el.getAttribute("data-cham") === "cay" ? 0.18 : 0));
       // các nhà đứng sát nhau và quầng đèn trùm lên nhau: lấy nhà có cửa sổ hay cửa gần chỗ chạm nhất
-      const away = (el: Element) => Math.min(...[...el.querySelectorAll(".win")].map((v) => { const r = v.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2); }));
-      const what = hit[0]?.getAttribute("data-cham") === "nha" ? hit.filter((el) => el.getAttribute("data-cham") === "nha").sort((p, q) => away(p) - away(q))[0] : hit[0], kind = what?.getAttribute("data-cham");
+      const what = hit[0]?.getAttribute("data-cham") === "nha" ? hit.filter((el) => el.getAttribute("data-cham") === "nha").sort((p, q) => toWindow(p, x, y) - toWindow(q, x, y))[0] : hit[0], kind = what?.getAttribute("data-cham");
       if (kind === "nguoi") { shoot({ k: "bong", x, y }); setTimeout(() => snowman(what!), 380); }
       else if (kind === "cay") tree(what!);
       else if (kind === "nha") { what!.classList.toggle("tat"); ding(2); }

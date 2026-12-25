@@ -11,6 +11,9 @@ import { DockTop } from "./DockTop";
 import { Garland } from "./Garland";
 import { SideDecor } from "./SideDecor";
 import { Scene } from "./Scene";
+import { Hanoi } from "./Hanoi";
+import { Midnight, NewYearPlay } from "./NewYear";
+import { SkyLanterns } from "./SkyLanterns";
 import { Frost } from "./Frost";
 import { SnowPlay } from "./SnowPlay";
 import { SnowRoll } from "./SnowRoll";
@@ -52,8 +55,8 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   const theme: Theme = !today ? "thuong" : preview || themeFor(today, settings ?? undefined);
   useEffect(() => { const root = document.documentElement; root.dataset.theme = theme;
-    // Noel: trời đổi theo giờ thật
-    const sky = () => { if (theme === "noel") root.dataset.sky = skyNow(); else delete root.dataset.sky; paint(); }, paint = () =>
+    // Noel và Năm mới: trời đổi theo giờ thật
+    const sky = () => { if (root.dataset.giaoThua) root.dataset.sky = "dem"; else if (theme === "noel" || theme === "nammoi") root.dataset.sky = skyNow(); else delete root.dataset.sky; paint(); }, paint = () =>
     // thanh trạng thái của điện thoại đổi màu theo chủ đề
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
     sky(); const id = setInterval(sky, 60000); return () => clearInterval(id);
@@ -65,7 +68,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   return (
     <>
-      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay />{me && <SnowRoll />}</>}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
+      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay />{me && <SnowRoll />}</>}</>}{theme === "nammoi" && <><Hanoi quiet={!lively} />{lively && <NewYearPlay />}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>
@@ -75,6 +78,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
           <StockingDock items={destinations} current={path.startsWith("/anh") ? "/anh" : path} festive={theme === "noel"} topper={<DockTop theme={theme} today={today} />} news={news} />
           <MoreMenu path={path} onNews={setNews} />
           {store.demo && <p className="demo">Đang dùng thử: dữ liệu chỉ lưu trong trình duyệt này. Đổi vai ở mục Cài đặt.</p>}
+          {theme === "nammoi" && <><SkyLanterns /><Midnight /></>}
           <main id="noi-dung" tabIndex={-1} key={path}>{children}</main>
         </C.Provider>
       ) : <Login error={error} done={() => { setError(""); return load(); }} />}
