@@ -1,6 +1,7 @@
 "use client";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type RefObject, type ReactNode } from "react";
 import { c, FlowerBike, late, n1, rnd, s } from "./Hanoi";
+import { Guests, near, Stalls, Strollers } from "./PhoTet";
 import { tetSeason } from "@/lib/tet";
 
 /* Tết trên một con phố Hà Nội bình thường. Khung đất 1600 x 600: nhà đứng ở y = 474, vỉa hè tới y = 506, mặt đường để trống cho thoáng.
@@ -11,14 +12,14 @@ const stars = (() => { const r = rnd(41); return [0, 1, 2].map(() => Array.from(
 /** Nhà cao tầng phía xa, chỉ là mảng màu */
 const far = (seed: number, lo: number, hi: number, gap: number) => { const r = rnd(seed); let d = "", w = ""; for (let x = -40; x < 1640;) { const W = 38 + r() * 40, H = lo + r() * (hi - lo), y = 474 - H; d += `M${n1(x)} 478V${n1(y)}h${n1(W)}V478Z`; for (let b = y + 14; b < y + 110; b += 16) for (let a = x + 8; a < x + W - 8; a += 13) if (r() < 0.35) w += `M${n1(a)} ${n1(b)}h5v7h-5Z`; x += W + r() * gap; } return { d, w }; };
 const FAR = far(21, 190, 300, 90), MID = far(64, 130, 200, 60);
-type Lot = { x: number; w: number; f: number; c: string; a: string; top: 0 | 1 | 2; sign?: string; flag?: boolean };
+type Lot = { x: number; w: number; f: number; c: string; a: string; top: 0 | 1 | 2; sign?: string };
 const LOTS: Lot[] = [
-  { x: -34, w: 88, f: 3, c: "#f7e3b4", a: "#c8553d", top: 0 }, { x: 58, w: 76, f: 2, c: "#f3efe4", a: "#3f8a7c", top: 2 }, { x: 158, w: 84, f: 4, c: "#f2cfa8", a: "#a8482f", top: 1 }, { x: 246, w: 96, f: 3, c: "#dfe9df", a: "#3f8a7c", top: 0, sign: "BÁNH MỨT" }, { x: 366, w: 78, f: 2, c: "#f7e3b4", a: "#c8553d", top: 2, flag: true },
-  { x: 448, w: 86, f: 3, c: "#f3efe4", a: "#5b7fa6", top: 1 }, { x: 558, w: 80, f: 4, c: "#f7e3b4", a: "#3f8a7c", top: 0 }, { x: 642, w: 92, f: 2, c: "#f2cfa8", a: "#a8482f", top: 2, sign: "HOA TẾT" }, { x: 758, w: 84, f: 3, c: "#dfe9df", a: "#c8553d", top: 1 }, { x: 846, w: 78, f: 3, c: "#f7e3b4", a: "#5b7fa6", top: 0, flag: true },
-  { x: 948, w: 90, f: 2, c: "#f3efe4", a: "#c8553d", top: 2 }, { x: 1042, w: 80, f: 4, c: "#f2cfa8", a: "#3f8a7c", top: 1 }, { x: 1146, w: 84, f: 3, c: "#f7e3b4", a: "#a8482f", top: 0 }, { x: 1234, w: 98, f: 3, c: "#f3efe4", a: "#a8482f", top: 1, sign: "CÀ PHÊ" }, { x: 1356, w: 80, f: 2, c: "#dfe9df", a: "#5b7fa6", top: 2, flag: true }, { x: 1440, w: 84, f: 4, c: "#f7e3b4", a: "#c8553d", top: 0 }, { x: 1548, w: 90, f: 3, c: "#f2cfa8", a: "#3f8a7c", top: 1 }];
+  { x: -34, w: 88, f: 3, c: "#f7e3b4", a: "#c8553d", top: 0 }, { x: 58, w: 76, f: 2, c: "#f3efe4", a: "#3f8a7c", top: 2 }, { x: 158, w: 84, f: 4, c: "#f2cfa8", a: "#a8482f", top: 1 }, { x: 246, w: 96, f: 3, c: "#dfe9df", a: "#3f8a7c", top: 0, sign: "BÁNH MỨT" }, { x: 366, w: 78, f: 2, c: "#f7e3b4", a: "#c8553d", top: 2 },
+  { x: 448, w: 86, f: 3, c: "#f3efe4", a: "#5b7fa6", top: 1 }, { x: 558, w: 80, f: 4, c: "#f7e3b4", a: "#3f8a7c", top: 0 }, { x: 642, w: 92, f: 2, c: "#f2cfa8", a: "#a8482f", top: 2, sign: "HOA TẾT" }, { x: 758, w: 84, f: 3, c: "#dfe9df", a: "#c8553d", top: 1, sign: "BÚN CHẢ" }, { x: 846, w: 78, f: 3, c: "#f7e3b4", a: "#5b7fa6", top: 0 },
+  { x: 948, w: 90, f: 2, c: "#f3efe4", a: "#c8553d", top: 2 }, { x: 1042, w: 80, f: 4, c: "#f2cfa8", a: "#3f8a7c", top: 1 }, { x: 1146, w: 84, f: 3, c: "#f7e3b4", a: "#a8482f", top: 0 }, { x: 1234, w: 98, f: 3, c: "#f3efe4", a: "#a8482f", top: 1, sign: "PHỞ BÒ" }, { x: 1356, w: 80, f: 2, c: "#dfe9df", a: "#5b7fa6", top: 2, sign: "CÀ PHÊ" }, { x: 1440, w: 84, f: 4, c: "#f7e3b4", a: "#c8553d", top: 0, sign: "BÚN CHẢ" }, { x: 1548, w: 90, f: 3, c: "#f2cfa8", a: "#3f8a7c", top: 1 }];
 const FLOOR = 46;
 const Flag = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}><path d="M0 0 16-28" strokeWidth="2" style={s("#d9d2c4", 0.6)} /><g className="co-nha" style={late((x * 7) % 5)}><path d="M15-27q9-4 17 0t15-1v20q-8 4-15 1t-17 0Z" fill="#da251d" /><path d="m31-25 1.800 5.200h5.500l-4.400 3.300 1.600 5.200-4.500-3.200-4.500 3.200 1.600-5.200-4.400-3.300h5.500Z" fill="#ffde2a" /></g></g>;
-function House({ x, w, f, c: wall, a, top, sign, flag, dressed }: Lot & { dressed: boolean }) {
+function House({ x, w, f, c: wall, a, top, sign, dressed }: Lot & { dressed: boolean }) {
   const H = f * FLOOR + 6, ww = w * 0.27, wx = [w * 0.16, w * 0.57];
   return <g data-cham="nha" transform={`translate(${x} 474)`}>
     {top === 1 && <path d={`M${n1(w * 0.46)} ${-H}v-24h${n1(w * 0.46)}v24ZM${n1(w * 0.42)} ${-H - 24}h${n1(w * 0.54)}v-5h${n1(-w * 0.54)}Z`} style={c(wall, 0.92)} />}
@@ -27,7 +28,7 @@ function House({ x, w, f, c: wall, a, top, sign, flag, dressed }: Lot & { dresse
     {Array.from({ length: f - 1 }, (_, i) => { const y = -(i + 1) * FLOOR - 6; return <g key={i}>{wx.map((v) => <g key={v}><rect className="win" x={n1(v)} y={y - 32} width={n1(ww)} height="24" rx="1.500" /><path d={`M${n1(v)} ${y - 32}h${n1(ww)}v24h${n1(-ww)}ZM${n1(v + ww / 2)} ${y - 32}v24`} fill="none" strokeWidth="2.400" style={s("#fffaf0", 0.75)} /></g>)}<path d={`M-3 ${y}h${w + 6}v4h${-w - 6}Z`} style={c("#fffaf0", 0.9)} />{i === 0 && f > 2 && <path d={`M4 ${y - 11}h${w - 8}M4 ${y - 11}v11M${n1(w * 0.28)} ${y - 11}v11M${n1(w * 0.5)} ${y - 11}v11M${n1(w * 0.72)} ${y - 11}v11M${w - 4} ${y - 11}v11`} fill="none" strokeWidth="1.600" style={s(a, 0.75)} />}</g>; })}
     <path className="win" d={`M9 0V-33H${w - 9}V0Z`} /><path d={`M9 0V-33H${w - 9}V0M${n1(w * 0.37)} 0v-33M${n1(w * 0.63)} 0v-33`} fill="none" strokeWidth="2.600" style={s("#8a5a40", 0.7)} />
     <path d={`M-1-44H${w + 1}l5 13H-6Z`} style={c(a, 0.72)} />{sign && <><path d={`M8-60H${w - 8}v16H8Z`} style={c("#c9302a", 0.45)} /><text x={w / 2} y="-48" textAnchor="middle" fontSize="11.500" fontWeight="900" fill="#ffe6a8">{sign}</text></>}
-    {dressed && !sign && [0.2, 0.8].map((v) => <Lamp key={v} x={n1(w * v)} y={-30} k={0.42} />)}{flag && <Flag x={w - 12} y={-54} />}
+    {dressed && !sign && [0.2, 0.8].map((v) => <Lamp key={v} x={n1(w * v)} y={-30} k={0.42} still />)}
   </g>;
 }
 /** Hàng đào trên vỉa hè: x, cỡ */
@@ -44,7 +45,7 @@ export function Peach({ full, seed = 5 }: { full: number; seed?: number }) {
   return <><path d={BRANCH.slice(0, 1).map(([a, b, x, y]) => `M${a} ${b}Q${a - 14} ${(b + y) / 2} ${x} ${y}`).join("")} fill="none" strokeWidth="13" strokeLinecap="round" style={s("#5a3426", 0.6)} /><path d={BRANCH.slice(1, 7).map(([a, b, x, y]) => `M${a} ${b}Q${n1((a + x) / 2 - 6)} ${n1((b + y) / 2 + 9)} ${x} ${y}`).join("")} fill="none" strokeWidth="6.500" strokeLinecap="round" style={s("#5a3426", 0.6)} /><path d={BRANCH.slice(7).map(([a, b, x, y]) => `M${a} ${b}L${x} ${y}`).join("")} fill="none" strokeWidth="3.200" strokeLinecap="round" style={s("#6b4030", 0.6)} />
     <path d={art.leaf} style={c("#6fa65a", 0.5)} /><path d={art.bud} style={c("#d9476f", 0.4)} /><path d={art.dark} style={c("#f2668e", 0.38)} /><path d={art.light} style={c("#ff9dba", 0.38)} /><path d={art.heart} fill="#ffe08a" /></>;
 }
-const Lamp = ({ x, y, k = 1 }: { x: number; y: number; k?: number }) => <g transform={`translate(${x} ${y}) scale(${k})`}><g className="d-hang" style={late(x % 7)}><path d="M0-8V0" stroke="#7a3a1c" strokeWidth="1.500" /><circle className="lamp" cy="12" r="34" fill="url(#q-den)" /><ellipse cy="12" rx="13" ry="12" fill="#e8372c" /><path d="M-6 1Q-10 12-6 23M6 1Q10 12 6 23M0 0V24" fill="none" stroke="#ff8a5c" strokeWidth="1.300" /><path d="M-6-1H6v3H-6ZM-6 22H6v3H-6Z" fill="#ffd34e" /><path d="M0 25v11M-3 25v8M3 25v8" stroke="#ffd34e" strokeWidth="1.500" /></g></g>;
+const Lamp = ({ x, y, k = 1, still }: { x: number; y: number; k?: number; still?: boolean }) => <g transform={`translate(${x} ${y}) scale(${k})`}><g className={still ? undefined : "d-hang"} style={late(x % 7)}><path d="M0-8V0" stroke="#7a3a1c" strokeWidth="1.500" /><circle className="lamp" cy="12" r="34" fill="url(#q-den)" /><ellipse cy="12" rx="13" ry="12" fill="#e8372c" /><path d="M-6 1Q-10 12-6 23M6 1Q10 12 6 23M0 0V24" fill="none" stroke="#ff8a5c" strokeWidth="1.300" /><path d="M-6-1H6v3H-6ZM-6 22H6v3H-6Z" fill="#ffd34e" /><path d="M0 25v11M-3 25v8M3 25v8" stroke="#ffd34e" strokeWidth="1.500" /></g></g>;
 
 /** Cây nêu */
 const Neu = () => <g><g className="neu"><path d="M0 0C2-110-4-200-26-262" fill="none" strokeWidth="5" strokeLinecap="round" style={s("#7fa552", 0.55)} /><path d="M-1-70h5M-3-140h5M-10-205h5" strokeWidth="2.500" style={s("#5b7d38", 0.55)} /><path d="M-26-262Q-52-276-70-256-50-268-28-258-52-250-58-232-44-250-25-256-30-238-22-226-20-242-22-258-6-262 4-246-4-270-26-262Z" style={c("#6fa04c", 0.55)} />
@@ -69,7 +70,24 @@ const Lion = () => <g className="lan" data-cham="lan"><g className="lan-than"><g
 const Carp = ({ who, x, y, k, d }: { who: 0 | 1; x: number; y: number; k: number; d: number }) => <g transform={`translate(${x} ${y}) scale(${k})`}><g className="ca-bay" style={late(d)}><path className="duoi-ca" d="M-46 6Q-76-18-84-8-74 6-84 24-70 28-46 12Z" fill="#ff7a2b" /><path d="M-50 8C-30-20 20-26 52 0 26 30-28 32-50 8Z" fill="#ff5a36" /><path d="M-30 14C-10 26 24 24 52 0 40 10 0 16-30 14Z" fill="#ffd9a0" /><path d="M-26 0q6-8 12 0M-12 0q6-8 12 0M2 0q6-8 12 0M-19 7q6-8 12 0M-5 7q6-8 12 0" fill="none" stroke="#ffb627" strokeWidth="2.200" /><path d="M-18-13Q-6-30 16-19Z" fill="#ff7a2b" /><path className="vay-ca" d="M6 14q-6 18-20 17 2-14 10-20Z" fill="#ff7a2b" /><circle cx="36" cy="-4" r="4.500" fill="#fff" /><circle cx="37.500" cy="-4" r="2.300" fill="#1d1a1a" /><path d="M48 6q12 2 14 12M46 8q6 8 4 15" fill="none" stroke="#ffb627" strokeWidth="2" strokeLinecap="round" />
   <g transform="translate(2 -14)"><path d="M-15 0Q-17-26 0-28 17-26 15 0Z" fill={who ? "#d6457a" : "#d92b1f"} /><path d="M-9-5Q0 0 9-5" fill="none" stroke="#ffd34e" strokeWidth="3" /><path d="M10-18 24-12" stroke={who ? "#d6457a" : "#d92b1f"} strokeWidth="7" strokeLinecap="round" /><circle cx="26" cy="-11" r="3.500" fill="#ffd9bd" /><circle cy="-40" r="13" fill="#ffd9bd" /><circle cx="-3" cy="-40" r="1.700" fill="#2a1d18" /><circle cx="7" cy="-40" r="1.700" fill="#2a1d18" /><circle cx="-7" cy="-35" r="2.500" fill="#ff9d86" /><circle cx="10" cy="-35" r="2.500" fill="#ff9d86" />{who ? <><path d="M-14-38Q-15-56 0-56T14-40Q6-50-4-48-12-46-14-38Z" fill="#2b2320" /><circle cy="-58" r="6" fill="#2b2320" /><circle cx="5" cy="-54" r="3" fill="#ffd34e" /></> : <><path d="M-6-33Q2-37 10-33 8-18 2-14-4-20-6-33Z" fill="#2b2320" /><path d="M-14-44h28v-10H-14Z" fill="#2b2320" /><path d="M-9-54h18v-10H-9Z" fill="#2b2320" /><path d="M-14-47h-15q-2-6 4-6h11ZM14-47h15q2-6-4-6H14Z" fill="#2b2320" /><circle cy="-50" r="3" fill="#ffd34e" /></>}</g></g></g>;
 
+/** Điện thoại: cho cả phố nhích cùng một nhịp, 12 lần mỗi giây. Mỗi thứ chạy một nhịp riêng thì máy phải vẽ lại cả phố ở mọi khung hình */
+function useBeat(ref: RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    const narrow = matchMedia("(max-width:700px)"); let list: Animation[] = [], raf = 0, last = 0, look = 0;
+    const free = () => { for (const a of list) a.play(); list = []; };
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame); if (now - last < 82) return;
+      const dt = Math.min(200, now - last); last = now;
+      if (now > look) { look = now + 1500; list = (ref.current?.getAnimations({ subtree: true }) ?? []).filter((a) => a instanceof CSSAnimation); for (const a of list) if (a.playState === "running") a.pause(); }
+      for (const a of list) if (a.currentTime !== null) a.currentTime = Number(a.currentTime) + dt;
+    };
+    const start = () => { cancelAnimationFrame(raf); free(); if (narrow.matches) raf = requestAnimationFrame(frame); };
+    start(); narrow.addEventListener("change", start);
+    return () => { cancelAnimationFrame(raf); narrow.removeEventListener("change", start); free(); };
+  }, [ref]);
+}
 export function Que({ quiet, today }: { quiet?: boolean; today: string }): ReactNode {
+  const moving = useRef<SVGSVGElement>(null); useBeat(moving);
   const { off, tao } = tetSeason(today), full = off >= 0 ? 1 : off < -20 ? 1 : Math.max(0.3, 1 + off * 0.055), shown = off < -20; // xem thử ngoài mùa thì bày đủ
   const neu = shown || off >= tao, dressed = shown || off >= -5, cook = shown || (off >= -3 && off < 0), lion = shown || (off >= 0 && off <= 2), kitchen = shown || off === tao;
   return (
@@ -77,14 +95,20 @@ export function Que({ quiet, today }: { quiet?: boolean; today: string }): React
       <svg className="stars" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMin slice">{stars.map((d, i) => <path key={i} d={d} fill="#fff" className="d-blink" style={late(i * 0.9)} />)}</svg>
       <i className="orb" />
       {kitchen && <svg className="ong-tao" viewBox="-190 -110 330 200" data-cham="tao"><Carp who={1} x={-116} y={18} k={0.72} d={0.6} /><Carp who={0} x={-20} y={-24} k={0.8} d={1.3} /><Carp who={0} x={60} y={30} k={1} d={0} /></svg>}
-      <svg className="land hn que" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
+      <svg className="land hn que nen" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
         <radialGradient id="q-den"><stop offset="0" stopColor="#ffd35c" /><stop offset="1" stopColor="#ffd35c" stopOpacity="0" /></radialGradient><radialGradient id="q-lua"><stop offset="0" stopColor="#ff9d2e" stopOpacity=".75" /><stop offset="1" stopColor="#ff7a2b" stopOpacity="0" /></radialGradient>
         <path d={FAR.d} fill="var(--xa1)" opacity=".55" /><path d={MID.d} fill="var(--xa1)" /><path d={FAR.w + MID.w} className="cua-xa" />
         {LOTS.map((l) => <House key={l.x} {...l} dressed={dressed} />)}
         <path d="M-20 474H1620V506H-20Z" className="via-he" /><path d="M-20 506H1620V512H-20Z" className="bo-he" /><path d="M-20 512H1620V640H-20Z" className="mat-duong" /><path d="M-20 474H1620" className="gach" strokeWidth="2" />
-        {[404, 742, 1090].map((x) => <g key={x} transform={`translate(${x} 502)`}><path d="M0 0V-128M0-122Q2-136 22-136" fill="none" strokeWidth="3.500" strokeLinecap="round" style={s("#6f7a80", 0.6)} /><circle className="lamp" cx="24" cy="-128" r="46" fill="url(#q-den)" /><path d="M14-138h20l-3 7H17Z" style={c("#f7f2e2", 0.3)} />{dressed && <Lamp x={-1} y={-104} k={0.7} />}</g>)}
-        {POTS.map(([x, k], i) => <g key={x} transform={`translate(${x} 502) scale(${k})`} data-cham="dao"><g transform="translate(0 -18)"><g className="cay-dao" style={late(i * 1.3)}><Peach full={full} seed={5 + i * 4} /></g></g><path d="M-24 2-30-26H30L24 2Z" style={c("#c9623f", 0.5)} /><path d="M-33-28h66v8h-66Z" style={c("#dd7d57", 0.5)} /></g>)}
+      </svg>
+      {/* Phần đứng yên nằm riêng ở tấm trên để máy không phải vẽ lại nhà cửa mỗi khi có người đi qua */}
+      <svg ref={moving} className="land hn que" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
+        {LOTS.map(({ x, w, f, sign }) => <g key={x} className={near(x + w)} transform={`translate(${x} 474)`}>{![246, 366, 642, 1042].includes(x) && <Flag x={w - 14} y={sign ? -62 : -54} />}{f > 3 && <Flag x={n1(w * 0.2)} y={-f * FLOOR - 11} />}</g>)}
+        {[404, 742, 1090].map((x) => <g key={x} className={near(x)} transform={`translate(${x} 502)`}><path d="M0 0V-128M0-122Q2-136 22-136" fill="none" strokeWidth="3.500" strokeLinecap="round" style={s("#6f7a80", 0.6)} /><circle className="lamp" cx="24" cy="-128" r="46" fill="url(#q-den)" /><path d="M14-138h20l-3 7H17Z" style={c("#f7f2e2", 0.3)} /><Flag x={0} y={-92} /><g transform="scale(-1 1)"><Flag x={0} y={-92} /></g>{dressed && <Lamp x={-1} y={-56} k={0.7} />}</g>)}
+        <Guests />
+        {POTS.map(([x, k], i) => <g key={x} className={near(x)} transform={`translate(${x} 502) scale(${k})`} data-cham="dao"><g transform="translate(0 -18)"><g className="cay-dao" style={late(i * 1.3)}><Peach full={full} seed={5 + i * 4} /></g></g><path d="M-24 2-30-26H30L24 2Z" style={c("#c9623f", 0.5)} /><path d="M-33-28h66v8h-66Z" style={c("#dd7d57", 0.5)} /></g>)}
         {neu && <g transform="translate(1214 504) scale(.92)"><Neu /></g>}
+        <Stalls /><Strollers />
         <g className="xe-qua"><g transform="translate(0 540)"><FlowerBike /></g></g>
         {cook && <g transform="translate(930 572) scale(.66)" data-cham="noi" className="noi-san"><PotFire /></g>}
         {lion ? <g className="lan-di"><g transform="translate(0 578)"><Lion /></g></g> : <g className="de-di"><g transform="translate(0 580)"><Goat /></g></g>}

@@ -52,7 +52,7 @@ export function petalFloor(colors: string[], still: boolean) {
         const edge = age * w * 0.75; // mép cơn gió đi tới đâu, cánh hoa ở đó mới bị cuốn
         if (age < 3.4 && age > 0.2) lie = lie.filter((l) => { if (l.x > edge || R() > dt * 1.2) return true; const low = R() < 0.4; fly.push({ ...l, vx: between(110, 300), vy: low ? between(-50, -15) : between(-210, -80), spin: between(-9, 9), p: R() * 6.3, floor: l.y }); return false; });
       }
-      if (tick % 10 === 0) movers = all(".que :is(.de,.lan-di>g,.xe-qua>g,.noi-san)").map((e) => e.getBoundingClientRect());
+      if (tick % 10 === 0) movers = all(".que :is(.de,.lan-di>g,.xe-qua>g,.dao-pho>g,.noi-san)").map((e) => e.getBoundingClientRect());
       for (const l of lie) if (l.ledge || !movers.some((m) => l.x > m.left && l.x < m.right && l.y > m.top && l.y < m.bottom - 3)) paint(l.x, l.y, l.r, l.a, l.flat, l.c, l.front); // không vẽ đè lên dê, lân, xe hoa
       const air: Fly[] = [];
       for (const f of fly) {
