@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Santa } from "./Santa";
 
 /* Cảnh làng tuyết phía sau cùng. Màu đổi theo giờ qua data-sky, xem phần "Làng tuyết" trong globals.css. Khung đất 1600 x 600. */
 const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -40,7 +41,6 @@ function House({ x, y, s, c, k, far }: { x: number; y: number; s: number; c: str
       <path d="M-40 4q14-10 32-5t42 1q8 1 8 8h-82Z" fill={far ? "var(--doi1)" : "var(--doi2)"} />
     </g>);
 }
-const Deer = ({ x }: { x: number }) => <g transform={`translate(${x} 0)`}><path d="M0 26q2-9 14-8l14-1q4-10 10-13l10 3q2 4-3 5l-5 1q-1 9-6 12l2 9 7 6M10 26l-3 9-6 5M4 24l-5 8 1 8M27 26l6 7-1 7" fill="none" stroke="currentColor" strokeWidth="3.500" strokeLinejoin="round" strokeLinecap="round" /><path d="M2 25q4-8 16-7l12 0q4 7-3 10H8Q2 30 2 25Z" fill="currentColor" /><path d="M39 4q-6-8-2-13M36-3l-7-3M41 4q2-7 8-9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></g>;
 
 /** `quiet`: chỉ vẽ cảnh tĩnh, dùng khi tắt cảnh động */
 export function Scene({ quiet }: { quiet?: boolean }) {
@@ -49,7 +49,7 @@ export function Scene({ quiet }: { quiet?: boolean }) {
       <svg className="stars" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMin slice">{stars.map((d, i) => <path key={i} d={d} fill="#fff" className="d-blink" style={{ animationDelay: `${-i * 0.9}s` }} />)}</svg>
       <i className="aurora" /><i className="aurora two" />
       <i className="orb" />
-      <svg className="santa" viewBox="0 0 270 70" data-cham="noel"><path d="M66 34 110 38M116 36l52 2" stroke="currentColor" strokeWidth="1.500" /><path d="M8 26q3 20 14 22h34q10-2 12-18l-9 2q-3 7-10 6l-22-2q-8-12-19-10Z" fill="#c4332a" /><path d="M8 58h56q8-1 8-8M20 48v10M52 48v10" fill="none" stroke="#e9b949" strokeWidth="3" strokeLinecap="round" /><path d="M14 26q-6-16 8-18 12 2 10 22Z" fill="#8a5a34" /><circle cx="46" cy="28" r="11" fill="#c4332a" /><circle cx="48" cy="14" r="6.500" fill="#f7c9a4" /><path d="M43 17q5 9 12 1l1 8q-9 5-14-1Z" fill="#fff" /><path d="M41 11q4-11 14-3l-10-10q-9 2-6 13Z" fill="#c4332a" /><circle cx="42" cy="-1" r="0" /><path d="M41 11h14" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><Deer x={106} /><Deer x={164} /><Deer x={216} /><circle className="d-blink" cx="265" cy="8" r="3" fill="#ff4d3d" /></svg>
+      <Santa />
       <svg className="land" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice">
         <radialGradient id="den-nha"><stop offset="0" stopColor="#ffd35c" /><stop offset="1" stopColor="#ffd35c" stopOpacity="0" /></radialGradient>
         <linearGradient id="suong-nui" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--doi1)" stopOpacity="0" /><stop offset="1" stopColor="var(--doi1)" /></linearGradient>
