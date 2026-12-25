@@ -29,7 +29,10 @@ export function SnowPlay() {
       let bulb: Element | null = null, near = 27;
       document.querySelectorAll("body>.garland [data-bong]").forEach((b) => { const r = b.getBoundingClientRect(), d = Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2); if (d < near) { near = d; bulb = b; } });
       if (bulb) { const b = bulb as Element; b.classList.toggle("off"); ding(Number(b.getAttribute("data-bong"))); b.animate([1, 1.45, 1].map((s) => ({ transform: `scale(${s})` })), { duration: 380, easing: "ease-out" }); return; }
-      const what = [...document.querySelectorAll("[data-cham]")].filter((el) => !el.closest("dialog")).reverse().find((el) => inside(el, x, y, el.getAttribute("data-cham") === "cay" ? 0.18 : 0)), kind = what?.getAttribute("data-cham");
+      const hit = [...document.querySelectorAll("[data-cham]")].filter((el) => !el.closest("dialog")).reverse().filter((el) => inside(el, x, y, el.getAttribute("data-cham") === "cay" ? 0.18 : 0));
+      // các nhà đứng sát nhau và quầng đèn trùm lên nhau: lấy nhà có cửa sổ hay cửa gần chỗ chạm nhất
+      const away = (el: Element) => Math.min(...[...el.querySelectorAll(".win")].map((v) => { const r = v.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2); }));
+      const what = hit[0]?.getAttribute("data-cham") === "nha" ? hit.filter((el) => el.getAttribute("data-cham") === "nha").sort((p, q) => away(p) - away(q))[0] : hit[0], kind = what?.getAttribute("data-cham");
       if (kind === "nguoi") { shoot({ k: "bong", x, y }); setTimeout(() => snowman(what!), 380); }
       else if (kind === "cay") tree(what!);
       else if (kind === "nha") { what!.classList.toggle("tat"); ding(2); }
