@@ -13,6 +13,7 @@ import { SideDecor } from "./SideDecor";
 import { Scene } from "./Scene";
 import { Hanoi } from "./Hanoi";
 import { Que } from "./Que";
+import { Bien } from "./Bien";
 import { Midnight, NewYearPlay } from "./NewYear";
 import { SkyLanterns } from "./SkyLanterns";
 import { Frost } from "./Frost";
@@ -56,8 +57,8 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   const theme: Theme = !today ? "thuong" : preview || themeFor(today, settings ?? undefined);
   useEffect(() => { const root = document.documentElement; root.dataset.theme = theme;
-    // Noel, Năm mới, Tết: trời đổi theo giờ thật
-    const sky = () => { if (root.dataset.giaoThua) root.dataset.sky = "dem"; else if (theme === "noel" || theme === "nammoi" || theme === "tet") root.dataset.sky = skyNow(); else delete root.dataset.sky; paint(); }, paint = () =>
+    // Noel, Năm mới, Tết, Valentine: trời đổi theo giờ thật
+    const sky = () => { if (root.dataset.giaoThua) root.dataset.sky = "dem"; else if (theme === "noel" || theme === "nammoi" || theme === "tet" || theme === "valentine") root.dataset.sky = skyNow(); else delete root.dataset.sky; paint(); }, paint = () =>
     // thanh trạng thái của điện thoại đổi màu theo chủ đề
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
     sky(); const id = setInterval(sky, 60000); return () => clearInterval(id);
@@ -69,7 +70,7 @@ export default function Shell({ icon, children }: { icon: AppIcon; children: Rea
 
   return (
     <>
-      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay />{me && <SnowRoll />}</>}</>}{theme === "nammoi" && <><Hanoi quiet={!lively} />{lively && <NewYearPlay />}</>}{theme === "tet" && <><Que quiet={!lively} today={today} />{lively && <NewYearPlay />}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
+      {theme === "noel" && <><Scene quiet={!lively} />{lively && <><Frost /><SnowPlay />{me && <SnowRoll />}</>}</>}{theme === "nammoi" && <><Hanoi quiet={!lively} />{lively && <NewYearPlay />}</>}{theme === "tet" && <><Que quiet={!lively} today={today} />{lively && <NewYearPlay />}</>}{theme === "valentine" && <><Bien quiet={!lively} names={settings ? `${settings.nameA} ♥ ${settings.nameB}` : undefined} />{lively && <NewYearPlay />}</>}<SideDecor theme={theme} /><Garland theme={theme} /><Weather theme={theme} still={!lively} />
       {me && settings ? (
         <C.Provider value={{ icon, me, settings, setSettings, today, theme, preview, setPreview, signOut }}>
           <a className="skip" href="#noi-dung">Tới nội dung chính</a>

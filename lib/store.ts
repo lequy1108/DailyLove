@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { defaults, type Confession, type Focus, type SnowDrawing, type SnowPart, type SnowSlot, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
 import { HOUR, MAX_LUCKY, MINE, NEED, pot, tetSeason, type Couplet, type Lucky, type Wood } from "./tet";
+import { valSeason, type Best, type Choco } from "./valentine";
 import { MAX_WISH, midnight, newYear, type Wish } from "./nam-moi";
 
 export type OaqGame = { id: string; first: Slot; moves: number[] };
@@ -46,6 +47,13 @@ export interface Store {
   couplets(year: number): Promise<Couplet[]>;
   addCouplet(me: Slot, body: string): Promise<void>;
   removeCouplet(me: Slot, year: number): Promise<void>;
+  /** Chocolate của cả hai. Trước 14/2, viên của người kia chỉ biết nằm ở ngăn nào. */
+  chocos(year: number): Promise<Choco[]>;
+  addChoco(me: Slot, cell: number, look: number, body: string): Promise<void>;
+  removeChoco(id: string): Promise<void>;
+  eatChoco(id: string): Promise<void>;
+  bests(year: number): Promise<Best[]>;
+  saveBest(me: Slot, score: number): Promise<void>;
   photos(): Promise<Photo[]>;
   addPhoto(me: Slot, full: Blob, thumb: Blob, p: NewPhoto): Promise<void>;
   deletePhoto(p: Photo): Promise<void>;
@@ -68,6 +76,7 @@ export interface Store {
 
 const TAKEN = "Món này vừa có người đắp, hoặc hôm nay bạn đã đắp rồi.";
 const FULL_LUCKY = `Mỗi người gói tối đa ${MAX_LUCKY} bao thôi nhé.`, SEALED = "Qua mùng 1 rồi nên không lấy lại được nữa.", CHANGED = "Bàn vừa đổi, bạn xem lại nhé.";
+const BOXED = "Ngăn này có viên rồi.", GIVEN = "Tới 14/2 rồi nên không lấy viên ra được nữa.";
 const FULL = `Mỗi người thả tối đa ${MAX_WISH} đèn thôi nhé.`, OPENED = "Đã qua giao thừa nên không lấy lại đèn được nữa.";
 const newest = (a: Photo, b: Photo) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at);
 
@@ -121,6 +130,15 @@ function supabaseStore(url: string, key: string): Store {
     async game() { return must(await db.from("oaq_games").select("id,first,moves").order("created_at", { ascending: false }).limit(1).maybeSingle()) as OaqGame | null; },
     async newGame(first) { must(await db.from("oaq_games").insert({ first })); await db.from("oaq_games").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString()); },
     async moveGame(id, seen, mv) { must(await db.rpc("oaq_move", { game: id, seen, mv })); },
+    async chocos(year) {
+      const [all, seen] = await Promise.all([db.rpc("choco_list", { y: year }), db.from("chocolates").select("id,body").eq("year", year)]), words = new Map((must(seen) as { id: string; body: string }[]).map((k) => [k.id, k.body]));
+      return (must(all) as Omit<Choco, "body">[]).map((k) => ({ ...k, body: words.get(k.id) ?? null }));
+    },
+    async addChoco(me, cell, look, body) { const r = await db.from("chocolates").insert({ author: me, cell, look, body }); if (r.error?.code === "23505") throw new Error(BOXED); must(r); },
+    async removeChoco(id) { if (!must(await db.from("chocolates").delete().eq("id", id).select("id"))!.length) throw new Error(GIVEN); },
+    async eatChoco(id) { must(await db.rpc("choco_eat", { piece: id })); },
+    async bests(year) { return must(await db.from("cupid_scores").select("author,best").eq("year", year)) as Best[]; },
+    async saveBest(_me, score) { must(await db.rpc("cupid_save", { score })); },
     async couplets(year) { return must(await db.from("khai_but").select("author,body,created_at").eq("year", year)) as Couplet[]; },
     async addCouplet(me, body) { must(await db.from("khai_but").insert({ author: me, body })); },
     async removeCouplet(me, year) { must(await db.from("khai_but").delete().eq("author", me).eq("year", year)); },
@@ -182,7 +200,7 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; wishes?: (Wish & { year: number })[]; lucky?: (Lucky & { year: number })[]; wood?: (Wood & { year: number })[]; game?: OaqGame; couplets?: (Couplet & { year: number })[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; wishes?: (Wish & { year: number })[]; lucky?: (Lucky & { year: number })[]; wood?: (Wood & { year: number })[]; game?: OaqGame; couplets?: (Couplet & { year: number })[]; chocos?: (Choco & { year: number })[]; bests?: (Best & { year: number })[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -228,6 +246,12 @@ function demoStore(): Store {
     wishes: async (year) => { const x = await read(); return (x.wishes ?? []).filter((w) => w.year === year).map((w) => ({ ...w, body: w.author === x.me || Date.now() >= midnight(year) ? w.body : null })); },
     addWish: (me, body) => edit((x) => { const l = (x.wishes ??= []), year = newYear(); if (l.filter((w) => w.author === me && w.year === year).length >= MAX_WISH) throw new Error(FULL); l.push({ ...stamp(), author: me, year, body }); }),
     removeWish: (id) => edit((x) => { x.wishes = x.wishes?.filter((w) => { if (w.id === id && Date.now() >= midnight(w.year)) throw new Error(OPENED); return w.id !== id; }); }),
+    chocos: async (year) => { const x = await read(), open = Date.now() >= valSeason().at; return (x.chocos ?? []).filter((k) => k.year === year).sort((p, q) => p.cell - q.cell).map((k) => (k.author === x.me || open ? k : { ...k, look: null, body: null })); },
+    addChoco: (me, cell, look, body) => edit((x) => { const l = (x.chocos ??= []), { year } = valSeason(); if (l.some((k) => k.author === me && k.year === year && k.cell === cell)) throw new Error(BOXED); l.push({ id: stamp().id, author: me, year, cell, look, body, eaten_at: null }); }),
+    removeChoco: (id) => edit((x) => { if (Date.now() >= valSeason().at) throw new Error(GIVEN); x.chocos = x.chocos?.filter((k) => k.id !== id); }),
+    eatChoco: (id) => edit((x) => { const k = x.chocos?.find((y) => y.id === id); if (k) k.eaten_at ??= new Date().toISOString(); }),
+    bests: async (year) => ((await read()).bests ?? []).filter((b) => b.year === year),
+    saveBest: (me, score) => edit((x) => { const l = (x.bests ??= []), { year } = valSeason(), b = l.find((y) => y.author === me && y.year === year); if (b) b.best = Math.max(b.best, score); else l.push({ author: me, year, best: score }); }),
     lucky: async (year) => { const x = await read(), open = Date.now() >= tetSeason().at; return (x.lucky ?? []).filter((l) => l.year === year).map((l) => (l.author === x.me || open ? l : { ...l, kind: null, body: null })); },
     addLucky: (me, kind, body) => edit((x) => { const l = (x.lucky ??= []), { year } = tetSeason(); if (l.filter((y) => y.author === me && y.year === year).length >= MAX_LUCKY) throw new Error(FULL_LUCKY); l.push({ ...stamp(), author: me, year, kind, body, opened_at: null, used_at: null }); }),
     removeLucky: (id) => edit((x) => { if (Date.now() >= tetSeason().at) throw new Error(SEALED); x.lucky = x.lucky?.filter((l) => l.id !== id); }),

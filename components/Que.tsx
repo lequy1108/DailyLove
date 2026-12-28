@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, type RefObject, type ReactNode } from "react";
 import { c, FlowerBike, late, n1, rnd, s } from "./Hanoi";
 import { Guests, near, Stalls, Strollers } from "./PhoTet";
+export { near };
 import { tetSeason } from "@/lib/tet";
 
 /* Tết trên một con phố Hà Nội bình thường. Khung đất 1600 x 600: nhà đứng ở y = 474, vỉa hè tới y = 506, mặt đường để trống cho thoáng.
@@ -71,7 +72,7 @@ const Carp = ({ who, x, y, k, d }: { who: 0 | 1; x: number; y: number; k: number
   <g transform="translate(2 -14)"><path d="M-15 0Q-17-26 0-28 17-26 15 0Z" fill={who ? "#d6457a" : "#d92b1f"} /><path d="M-9-5Q0 0 9-5" fill="none" stroke="#ffd34e" strokeWidth="3" /><path d="M10-18 24-12" stroke={who ? "#d6457a" : "#d92b1f"} strokeWidth="7" strokeLinecap="round" /><circle cx="26" cy="-11" r="3.500" fill="#ffd9bd" /><circle cy="-40" r="13" fill="#ffd9bd" /><circle cx="-3" cy="-40" r="1.700" fill="#2a1d18" /><circle cx="7" cy="-40" r="1.700" fill="#2a1d18" /><circle cx="-7" cy="-35" r="2.500" fill="#ff9d86" /><circle cx="10" cy="-35" r="2.500" fill="#ff9d86" />{who ? <><path d="M-14-38Q-15-56 0-56T14-40Q6-50-4-48-12-46-14-38Z" fill="#2b2320" /><circle cy="-58" r="6" fill="#2b2320" /><circle cx="5" cy="-54" r="3" fill="#ffd34e" /></> : <><path d="M-6-33Q2-37 10-33 8-18 2-14-4-20-6-33Z" fill="#2b2320" /><path d="M-14-44h28v-10H-14Z" fill="#2b2320" /><path d="M-9-54h18v-10H-9Z" fill="#2b2320" /><path d="M-14-47h-15q-2-6 4-6h11ZM14-47h15q2-6-4-6H14Z" fill="#2b2320" /><circle cy="-50" r="3" fill="#ffd34e" /></>}</g></g></g>;
 
 /** Điện thoại: cho cả phố nhích cùng một nhịp, 12 lần mỗi giây. Mỗi thứ chạy một nhịp riêng thì máy phải vẽ lại cả phố ở mọi khung hình */
-function useBeat(ref: RefObject<SVGSVGElement | null>) {
+export function useBeat(ref: RefObject<SVGSVGElement | null>) {
   useEffect(() => {
     const narrow = matchMedia("(max-width:700px)"); let list: Animation[] = [], raf = 0, last = 0, look = 0;
     const free = () => { for (const a of list) a.play(); list = []; };

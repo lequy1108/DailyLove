@@ -3,6 +3,7 @@ import type { Theme } from "@/lib/dates";
 import { newYear } from "@/lib/nam-moi";
 import { tetSeason } from "@/lib/tet";
 import { Couple } from "./Couple";
+import { BeachCouple } from "./BeachCouple";
 import { Peach, PotFire } from "./Que";
 
 /* Cảnh trang trí hai bên trên màn hình rộng. Mỗi cảnh vẽ trong khung 320 x 640, chân ở y = 640. */
@@ -69,11 +70,7 @@ const L: Record<Theme, ReactNode> = {
     {cooking() && <g transform="translate(296 638) scale(.8)" data-cham="noi"><PotFire /></g>}
     <Branch /><Lantern x={62} y={150} k={1} s={0.8} /><Lantern x={182} y={92} k={3} s={0.62} />
   </>,
-  valentine: <>
-    <Balloon x={92} y={150} c="#e8336d" heart s={1.25} /><Balloon x={206} y={240} c="#ff7d8c" heart /><Balloon x={64} y={372} c="#f5a3b5" heart s={0.85} />
-    <Heart x={250} y={110} s={0.5} r={14} c="#ff7d8c" /><Heart x={150} y={400} s={0.4} r={-12} c="#e8336d" />
-    <Stem x={90} y={650} h={120} c="#e8336d" k={2} n={8} /><Stem x={170} y={650} h={170} c="#d11d55" k={4} n={8} bend={-14} /><Stem x={246} y={650} h={100} c="#ff7d8c" k={6} n={8} />
-  </>,
+  valentine: <><g transform="translate(158 632) scale(1.06)"><BeachCouple /></g></>,
   hoa: <>
     <Stem x={60} y={650} h={250} c="#ea5f92" k={1} /><Stem x={134} y={650} h={400} c="#f7b32b" k={3} bend={-20} /><Stem x={214} y={650} h={300} c="#fff" k={5} /><Stem x={276} y={650} h={160} c="#f48a6a" k={2} bend={-12} />
     <g transform="translate(236 210)"><g className="d-float"><path d="M0 0c-10-34-46-34-42-8 2 14 20 16 42 8 10-34 46-34 42-8-2 14-20 16-42 8ZM0 2c-22 0-34 14-24 24 10 8 20-4 24-24 4 20 14 32 24 24 10-10-2-24-24-24Z" fill="#b92c63" /><path d="M0-8v30" stroke="#1c3a24" strokeWidth="5" strokeLinecap="round" /></g></g>
@@ -116,8 +113,7 @@ const R: Record<Theme, ReactNode> = {
     <g transform="translate(320 0) scale(-1 1)"><Branch /></g><Lantern x={262} y={150} k={2} s={0.8} /><Lantern x={142} y={92} k={4} s={0.62} />
   </>,
   valentine: <>
-    <Balloon x={222} y={130} c="#ff7d8c" heart s={1.2} /><Balloon x={106} y={230} c="#d11d55" heart /><Heart x={56} y={110} s={0.5} r={-14} c="#e8336d" /><Heart x={262} y={330} s={0.55} r={12} c="#f5a3b5" /><Heart x={160} y={420} s={0.7} r={-6} c="#e8336d" />
-    <path d="M40 520 160 440l120 80v106q0 10-10 10H50q-10 0-10-10Z" fill="#f5a3b5" /><path d="M66 480h188v90H66Z" fill="#fff" /><path d={HEART} transform="translate(160 526)" fill="#e8336d" /><path d="m40 524 120 74 120-74v102q0 10-10 10H50q-10 0-10-10Z" fill="#ffc2ce" /><path d="m46 632 92-80m136 80-92-80" stroke="#f08ba2" strokeWidth="4" strokeLinecap="round" />
+    <Balloon x={236} y={44} c="#ff7d8c" heart s={0.85} /><Balloon x={176} y={92} c="#d11d55" heart s={0.66} /><Balloon x={288} y={112} c="#f5a3b5" heart s={0.62} />
   </>,
   hoa: <>
     <Stem x={46} y={650} h={170} c="#f7b32b" k={2} /><Stem x={112} y={650} h={310} c="#fff" k={4} bend={-16} /><Stem x={190} y={650} h={420} c="#ea5f92" k={1} /><Stem x={264} y={650} h={240} c="#f48a6a" k={6} bend={-14} />
@@ -154,7 +150,7 @@ export function SideDecor({ theme }: { theme: Theme }) {
 
 /* Khung cắt gọn từ cảnh bên phải, đặt cạnh số ngày trên điện thoại */
 const CROP: Record<Theme, string> = {
-  noel: "0 326 350 320", nammoi: "0 0 236 210", tet: "0 0 236 210", valentine: "20 384 280 262", hoa: "0 190 320 456",
+  noel: "0 326 350 320", nammoi: "0 0 236 210", tet: "0 0 236 210", valentine: "-8 0 256 212", hoa: "0 190 320 456",
   sinhnhat: "8 358 304 288", kyniem: "14 384 292 262", thuong: "10 336 310 308",
 };
 const GROUND: Partial<Record<Theme, string>> = { noel: "#fff", hoa: "#a9cf9c" };
@@ -163,7 +159,7 @@ export function HeroArt({ theme }: { theme: Theme }) {
   return (
     <svg className="hero-art" viewBox={CROP[theme]} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       {theme === "noel" && <ellipse cx="174" cy="618" rx="174" ry="26" fill={ground} />}
-      {theme === "noel" ? SnowPals : theme === "nammoi" || theme === "tet" ? <g transform="translate(118 206)"><Couple tet={theme === "tet"} /></g> : R[theme]}
+      {theme === "noel" ? SnowPals : theme === "nammoi" || theme === "tet" || theme === "valentine" ? <g transform="translate(118 206)">{theme === "valentine" ? <BeachCouple /> : <Couple tet={theme === "tet"} />}</g> : R[theme]}
       {theme === "hoa" && <ellipse cx="160" cy="632" rx="158" ry="14" fill={ground} />}
     </svg>
   );

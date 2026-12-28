@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useApp } from "./Shell";
 import { Couple } from "./Couple";
+import { relight } from "./Bien";
 import { Goat, PotFire } from "./Que";
 import { useWishes } from "./SkyLanterns";
 import { boom, ding, inside, shoot, SKIP, skyNow, toWindow, useLively } from "@/lib/scene";
@@ -40,7 +41,13 @@ export function NewYearPlay() {
       else if (kind === "nguoi") { what!.querySelectorAll(".nhun-di,.gat").forEach((el, i) => el.animate([0, -7, 0, -4, 0].map((n) => ({ transform: `translateY(${n}px)` })), { duration: 800, delay: i * 90, easing: "ease-in-out" })); const r = what!.getBoundingClientRect(); shoot({ k: "tim", x: r.left + r.width / 2, y: r.top + 8 }); ding(4); }
       else if (kind === "dao") { jump(what!.querySelector(".cay-dao"), [0, 3, -3, 2, -1, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 1300); const r = what!.getBoundingClientRect(); shoot({ k: "dao", x: r.left + r.width / 2, y: r.top + r.height * 0.4, w: r.width }); ding(1); }
       else if (kind === "noi") { const r = what!.getBoundingClientRect(); shoot({ k: "lua", x: r.left + r.width / 2, y: r.bottom - r.height * 0.12 }); ding(0); }
-      else { count++; shoot({ k: "hoa", x, y, p: held < 0.4 ? 0.85 : Math.min(2, 0.9 + held * 0.6), s: held > 1.3 || count % 5 === 0 ? "tim" : undefined }); }
+      // ---- bãi biển Valentine ----
+      else if (kind === "nen") { relight(what!); const r = what!.getBoundingClientRect(); [0, 1, 2, 3].forEach((i) => setTimeout(() => { ding(i + 1); shoot({ k: "tim", x: r.left + r.width * (0.2 + i * 0.2), y: r.top + r.height * 0.4 }); }, 500 + i * 260)); }
+      else if (kind === "cua") { jump(what!.querySelector(".cua-lac"), [0, -22, 0, -12, 0].map((n, i) => ({ transform: `translateY(${n}px) rotate(${[0, -12, 0, 12, 0][i]}deg)` })), 900); const r = what!.getBoundingClientRect(); shoot({ k: "tim", x: r.left + r.width / 2, y: r.top }); ding(4); }
+      else if (kind === "ca") { document.querySelectorAll(".ca-nhay,.ca-tim").forEach((el) => el.getAnimations().forEach((a) => { a.currentTime = 0; })); ding(3); setTimeout(() => ding(5), 260); }
+      else if (kind === "dua") { jump(what!.querySelector(".tan-dua"), [0, 6, -5, 3, -1.5, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 1500); ding(0); }
+      else if (kind === "lau") { jump(what!.querySelector(".lau"), [1, 0.86, 1.08, 0.97, 1].map((n) => ({ transform: `scaleY(${n})` })), 700); ding(2); }
+      else { count++; shoot({ k: "hoa", x, y, p: held < 0.4 ? 0.85 : Math.min(2, 0.9 + held * 0.6), s: held > 1.3 || count % 5 === 0 || document.documentElement.dataset.theme === "valentine" ? "tim" : undefined }); }
     };
     // giữ tay lâu trên nền không được bật bảng chọn của trình duyệt
     const menu = (e: Event) => { if (from && !(e.target as Element).closest?.(SKIP)) e.preventDefault(); };

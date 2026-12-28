@@ -1,5 +1,5 @@
 /* Hai bạn chibi ngồi ghế bên hồ, quàng chung một chiếc khăn. Đáy giữa ở (0, 0), rộng khoảng 230, cao khoảng 190.
-   Muốn đổi kiểu tóc, màu áo thì sửa LOOK. Map Tết: `tet` cho hai bạn mặc áo dài, ngồi chõng tre. */
+   Muốn đổi kiểu tóc, màu áo thì sửa LOOK. Map Tết: `tet` cho hai bạn mặc áo dài, ngồi chõng tre. Map Valentine dùng BeachCouple. */
 const LOOK = { him: { hair: "#2b2320", coat: "#2f4f86", trim: "#4a72b8", pants: "#39405a", shoe: "#f4f4f4" }, her: { hair: "#4a2c22", coat: "#f7e3cf", trim: "#e6bfa4", pants: "#7b4a5e", shoe: "#d6573f" }, skin: "#ffd9bd", scarf: "#e5402f" };
 const TET: typeof LOOK = { ...LOOK, him: { ...LOOK.him, coat: "#1f6f8b", trim: "#ffd34e", pants: "#f6f1e6", shoe: "#3b2a22" }, her: { ...LOOK.her, coat: "#e2486f", trim: "#ffd34e", pants: "#fff6ee", shoe: "#c23a2b" } };
 /** Hoa văn gấm trên áo dài */
