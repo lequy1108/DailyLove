@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { defaults, type Confession, type Focus, type SnowDrawing, type SnowPart, type SnowSlot, type Letter, type Photo, type PushSub, type Reply, type Settings, type Slot } from "./types";
 import { todayVN } from "./dates";
 import { HOUR, MAX_LUCKY, MINE, NEED, pot, tetSeason, type Couplet, type Lucky, type Wood } from "./tet";
+import { HITS, MAX_GIFT, MINE_HITS, bdayAt, cakeFrom, other, type BdayWish, type CakeLook, type Party, type Pinata, type Present } from "./sinh-nhat";
+import { birthday, type Bday } from "./dates";
 import { valSeason, type Best, type Choco } from "./valentine";
 import { MAX_WISH, midnight, newYear, type Wish } from "./nam-moi";
 
@@ -54,6 +56,14 @@ export interface Store {
   eatChoco(id: string): Promise<void>;
   bests(year: number): Promise<Best[]>;
   saveBest(me: Slot, score: number): Promise<void>;
+  /** Bánh, quà, điều ước, piñata của một mùa sinh nhật. Trước 0:00, người có sinh nhật chỉ nhận về rỗng. */
+  party(who: Slot, year: number): Promise<Party>;
+  saveCake(me: Slot, look: CakeLook): Promise<void>;
+  addPresent(me: Slot, p: Pick<Present, "kind" | "body" | "photo" | "wrap">): Promise<void>;
+  removePresent(id: string): Promise<void>;
+  markPresent(id: string, used: boolean): Promise<void>;
+  addBdayWish(me: Slot, body: string): Promise<void>;
+  hitPinata(me: Slot, who: Slot, n: number): Promise<void>;
   photos(): Promise<Photo[]>;
   addPhoto(me: Slot, full: Blob, thumb: Blob, p: NewPhoto): Promise<void>;
   deletePhoto(p: Photo): Promise<void>;
@@ -76,6 +86,7 @@ export interface Store {
 
 const TAKEN = "Món này vừa có người đắp, hoặc hôm nay bạn đã đắp rồi.";
 const FULL_LUCKY = `Mỗi người gói tối đa ${MAX_LUCKY} bao thôi nhé.`, SEALED = "Qua mùng 1 rồi nên không lấy lại được nữa.", CHANGED = "Bàn vừa đổi, bạn xem lại nhé.";
+const HANDED = "Quà đã trao rồi nên không lấy lại được nữa.";
 const BOXED = "Ngăn này có viên rồi.", GIVEN = "Tới 14/2 rồi nên không lấy viên ra được nữa.";
 const FULL = `Mỗi người thả tối đa ${MAX_WISH} đèn thôi nhé.`, OPENED = "Đã qua giao thừa nên không lấy lại đèn được nữa.";
 const newest = (a: Photo, b: Photo) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at);
@@ -130,6 +141,18 @@ function supabaseStore(url: string, key: string): Store {
     async game() { return must(await db.from("oaq_games").select("id,first,moves").order("created_at", { ascending: false }).limit(1).maybeSingle()) as OaqGame | null; },
     async newGame(first) { must(await db.from("oaq_games").insert({ first })); await db.from("oaq_games").delete().lt("created_at", new Date(Date.now() - 30 * 864e5).toISOString()); },
     async moveGame(id, seen, mv) { must(await db.rpc("oaq_move", { game: id, seen, mv })); },
+    async party(who, year) {
+      const [cake, gifts, wishes, pinata] = await Promise.all([db.from("bday_cakes").select("author,look").eq("who", who).eq("year", year).maybeSingle(), db.from("bday_gifts").select("id,who,author,kind,body,photo,wrap,opened_at,used_at").eq("who", who).eq("year", year).order("created_at"),
+        db.from("bday_wishes").select("author,year,body").eq("author", who).gte("year", year - 1).lte("year", year), db.from("bday_pinata").select("a,b").eq("who", who).eq("year", year).maybeSingle()]);
+      const k = must(cake) as { author: Slot; look: unknown } | null;
+      return { cake: k && { author: k.author, look: cakeFrom(k.look) }, gifts: must(gifts) as Present[], wishes: must(wishes) as BdayWish[], pinata: (must(pinata) as Pinata | null) ?? { a: 0, b: 0 } };
+    },
+    async saveCake(_me, look) { must(await db.rpc("cake_save", { cake: look })); },
+    async addPresent(_me, p) { must(await db.rpc("gift_add", { kind: p.kind, body: p.body, photo: p.photo, wrap: p.wrap })); },
+    async removePresent(id) { if (!must(await db.from("bday_gifts").delete().eq("id", id).select("id"))!.length) throw new Error(HANDED); },
+    async markPresent(id, used) { must(await db.rpc("gift_mark", { gift: id, used })); },
+    async addBdayWish(_me, body) { must(await db.rpc("bday_wish", { body })); },
+    async hitPinata(_me, who, n) { must(await db.rpc("pinata_hit", { target: who, n })); },
     async chocos(year) {
       const [all, seen] = await Promise.all([db.rpc("choco_list", { y: year }), db.from("chocolates").select("id,body").eq("year", year)]), words = new Map((must(seen) as { id: string; body: string }[]).map((k) => [k.id, k.body]));
       return (must(all) as Omit<Choco, "body">[]).map((k) => ({ ...k, body: words.get(k.id) ?? null }));
@@ -200,7 +223,8 @@ function supabaseStore(url: string, key: string): Store {
 }
 
 // Chế độ dùng thử: dữ liệu chỉ nằm trong trình duyệt này (IndexedDB)
-type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; wishes?: (Wish & { year: number })[]; lucky?: (Lucky & { year: number })[]; wood?: (Wood & { year: number })[]; game?: OaqGame; couplets?: (Couplet & { year: number })[]; chocos?: (Choco & { year: number })[]; bests?: (Best & { year: number })[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
+type Demo = { me: Slot | null; settings: Settings; photos: (Photo & { full: Blob; thumb: Blob })[]; confessions: Confession[]; letters?: Letter[]; replies?: (Reply & { letter: string })[]; comments?: (Reply & { photo: string })[]; cases?: Record<string, Partial<Record<Slot, CaseNote>>>; focus?: Focus[]; wishes?: (Wish & { year: number })[]; lucky?: (Lucky & { year: number })[]; wood?: (Wood & { year: number })[]; game?: OaqGame; couplets?: (Couplet & { year: number })[]; chocos?: (Choco & { year: number })[]; bests?: (Best & { year: number })[]; cakes?: { who: Slot; year: number; author: Slot; look: CakeLook; at: number }[]; presents?: (Present & { year: number; at: number })[]; bwishes?: (BdayWish & { at: number })[]; pinatas?: (Pinata & { who: Slot; year: number })[]; drawings?: SnowDrawing[]; snowman?: (SnowPart & { season: number })[] };
+const bdayOf = (x: Demo, who: Slot): Bday => { const b = birthday({ ...x.settings, [who === "a" ? "birthdayB" : "birthdayA"]: "" }, todayVN()); if (!b) throw new Error("Chưa điền ngày sinh trong Cài đặt."); return b; };
 function demoStore(): Store {
   const open = () => new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open("hai-dua-dung-thu", 1);
@@ -246,6 +270,13 @@ function demoStore(): Store {
     wishes: async (year) => { const x = await read(); return (x.wishes ?? []).filter((w) => w.year === year).map((w) => ({ ...w, body: w.author === x.me || Date.now() >= midnight(year) ? w.body : null })); },
     addWish: (me, body) => edit((x) => { const l = (x.wishes ??= []), year = newYear(); if (l.filter((w) => w.author === me && w.year === year).length >= MAX_WISH) throw new Error(FULL); l.push({ ...stamp(), author: me, year, body }); }),
     removeWish: (id) => edit((x) => { x.wishes = x.wishes?.filter((w) => { if (w.id === id && Date.now() >= midnight(w.year)) throw new Error(OPENED); return w.id !== id; }); }),
+    party: async (who, year) => { const x = await read(), see = (r: { author: Slot; at: number }) => r.author === x.me || Date.now() >= r.at, k = x.cakes?.find((c) => c.who === who && c.year === year); return { cake: k && see(k) ? { author: k.author, look: cakeFrom(k.look) } : null, gifts: (x.presents ?? []).filter((g) => g.who === who && g.year === year && see(g)), wishes: (x.bwishes ?? []).filter((w) => w.author === who && w.year >= year - 1 && w.year <= year && see(w)), pinata: x.pinatas?.find((p) => p.who === who && p.year === year) ?? { a: 0, b: 0 } }; },
+    saveCake: (me, look) => edit((x) => { const b = bdayOf(x, other(me)), l = (x.cakes ??= []), i = l.findIndex((c) => c.who === b.who && c.year === b.year); if (i >= 0 && Date.now() >= l[i].at) throw new Error("Bánh đã bưng ra rồi, không sửa được nữa."); const row = { who: b.who, year: b.year, author: me, look, at: bdayAt(b) }; if (i >= 0) l[i] = row; else l.push(row); }),
+    addPresent: (me, p) => edit((x) => { const b = bdayOf(x, other(me)), l = (x.presents ??= []); if (l.filter((g) => g.who === b.who && g.year === b.year).length >= MAX_GIFT) throw new Error("Đủ 6 hộp rồi."); l.push({ ...p, id: stamp().id, who: b.who, year: b.year, author: me, at: bdayAt(b), opened_at: null, used_at: null }); }),
+    removePresent: (id) => edit((x) => { x.presents = x.presents?.filter((g) => { if (g.id === id && Date.now() >= g.at) throw new Error(HANDED); return g.id !== id; }); }),
+    markPresent: (id, used) => edit((x) => { const g = x.presents?.find((y) => y.id === id), t = new Date().toISOString(); if (g) { g.opened_at ??= t; if (used) g.used_at ??= t; } }),
+    addBdayWish: (me, body) => edit((x) => { const b = bdayOf(x, me), l = (x.bwishes ??= []); if (Date.now() < bdayAt(b)) throw new Error("Chưa tới sinh nhật bạn mà."); if (l.some((w) => w.author === me && w.year === b.year)) throw new Error("Năm nay bạn ước rồi."); l.push({ author: me, year: b.year, body, at: bdayAt(b) + 365 * 864e5 }); }),
+    hitPinata: (me, who, n) => edit((x) => { const b = bdayOf(x, who), l = (x.pinatas ??= []); let p = l.find((y) => y.who === who && y.year === b.year); if (!p) l.push((p = { who, year: b.year, a: 0, b: 0 })); p[me] += Math.max(0, Math.min(n, HITS - p.a - p.b, MINE_HITS - p[me])); }),
     chocos: async (year) => { const x = await read(), open = Date.now() >= valSeason().at; return (x.chocos ?? []).filter((k) => k.year === year).sort((p, q) => p.cell - q.cell).map((k) => (k.author === x.me || open ? k : { ...k, look: null, body: null })); },
     addChoco: (me, cell, look, body) => edit((x) => { const l = (x.chocos ??= []), { year } = valSeason(); if (l.some((k) => k.author === me && k.year === year && k.cell === cell)) throw new Error(BOXED); l.push({ id: stamp().id, author: me, year, cell, look, body, eaten_at: null }); }),
     removeChoco: (id) => edit((x) => { if (Date.now() >= valSeason().at) throw new Error(GIVEN); x.chocos = x.chocos?.filter((k) => k.id !== id); }),

@@ -72,12 +72,12 @@ const Carp = ({ who, x, y, k, d }: { who: 0 | 1; x: number; y: number; k: number
   <g transform="translate(2 -14)"><path d="M-15 0Q-17-26 0-28 17-26 15 0Z" fill={who ? "#d6457a" : "#d92b1f"} /><path d="M-9-5Q0 0 9-5" fill="none" stroke="#ffd34e" strokeWidth="3" /><path d="M10-18 24-12" stroke={who ? "#d6457a" : "#d92b1f"} strokeWidth="7" strokeLinecap="round" /><circle cx="26" cy="-11" r="3.500" fill="#ffd9bd" /><circle cy="-40" r="13" fill="#ffd9bd" /><circle cx="-3" cy="-40" r="1.700" fill="#2a1d18" /><circle cx="7" cy="-40" r="1.700" fill="#2a1d18" /><circle cx="-7" cy="-35" r="2.500" fill="#ff9d86" /><circle cx="10" cy="-35" r="2.500" fill="#ff9d86" />{who ? <><path d="M-14-38Q-15-56 0-56T14-40Q6-50-4-48-12-46-14-38Z" fill="#2b2320" /><circle cy="-58" r="6" fill="#2b2320" /><circle cx="5" cy="-54" r="3" fill="#ffd34e" /></> : <><path d="M-6-33Q2-37 10-33 8-18 2-14-4-20-6-33Z" fill="#2b2320" /><path d="M-14-44h28v-10H-14Z" fill="#2b2320" /><path d="M-9-54h18v-10H-9Z" fill="#2b2320" /><path d="M-14-47h-15q-2-6 4-6h11ZM14-47h15q2-6-4-6H14Z" fill="#2b2320" /><circle cy="-50" r="3" fill="#ffd34e" /></>}</g></g></g>;
 
 /** Điện thoại: cho cả phố nhích cùng một nhịp, 12 lần mỗi giây. Mỗi thứ chạy một nhịp riêng thì máy phải vẽ lại cả phố ở mọi khung hình */
-export function useBeat(ref: RefObject<SVGSVGElement | null>) {
+export function useBeat(ref: RefObject<SVGSVGElement | null>, beat = 82) {
   useEffect(() => {
     const narrow = matchMedia("(max-width:700px)"); let list: Animation[] = [], raf = 0, last = 0, look = 0;
     const free = () => { for (const a of list) a.play(); list = []; };
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame); if (now - last < 82) return;
+      raf = requestAnimationFrame(frame); if (now - last < beat) return;
       const dt = Math.min(200, now - last); last = now;
       if (now > look) { look = now + 1500; list = (ref.current?.getAnimations({ subtree: true }) ?? []).filter((a) => a instanceof CSSAnimation); for (const a of list) if (a.playState === "running") a.pause(); }
       for (const a of list) if (a.currentTime !== null) a.currentTime = Number(a.currentTime) + dt;
@@ -85,7 +85,7 @@ export function useBeat(ref: RefObject<SVGSVGElement | null>) {
     const start = () => { cancelAnimationFrame(raf); free(); if (narrow.matches) raf = requestAnimationFrame(frame); };
     start(); narrow.addEventListener("change", start);
     return () => { cancelAnimationFrame(raf); narrow.removeEventListener("change", start); free(); };
-  }, [ref]);
+  }, [ref, beat]);
 }
 export function Que({ quiet, today }: { quiet?: boolean; today: string }): ReactNode {
   const moving = useRef<SVGSVGElement>(null); useBeat(moving);

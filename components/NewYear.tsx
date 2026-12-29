@@ -46,6 +46,9 @@ export function NewYearPlay() {
       else if (kind === "cua") { jump(what!.querySelector(".cua-lac"), [0, -22, 0, -12, 0].map((n, i) => ({ transform: `translateY(${n}px) rotate(${[0, -12, 0, 12, 0][i]}deg)` })), 900); const r = what!.getBoundingClientRect(); shoot({ k: "tim", x: r.left + r.width / 2, y: r.top }); ding(4); }
       else if (kind === "ca") { document.querySelectorAll(".ca-nhay,.ca-tim").forEach((el) => el.getAnimations().forEach((a) => { a.currentTime = 0; })); ding(3); setTimeout(() => ding(5), 260); }
       else if (kind === "dua") { jump(what!.querySelector(".tan-dua"), [0, 6, -5, 3, -1.5, 0].map((d) => ({ transform: `rotate(${d}deg)` })), 1500); ding(0); }
+      // ---- công viên sinh nhật ----
+      else if (kind === "ngua" || kind === "tau") { const l = what!.getAnimations({ subtree: true }).filter((a) => a.effect && Number((a.effect as KeyframeEffect).getTiming().duration) > 5000), fast = kind === "ngua" ? 7 : 3; l.forEach((a) => { a.playbackRate = fast; }); ding(4); let v = fast; const slow = setInterval(() => { v = Math.max(1, v * 0.94); l.forEach((a) => { a.playbackRate = v; }); if (v <= 1) clearInterval(slow); }, 120); }
+      else if (kind === "banh") { jump(what!.querySelector(".banh-to"), [1, 0.9, 1.06, 0.98, 1].map((n) => ({ transform: `scaleY(${n})` })), 750); const r = what!.getBoundingClientRect(); [0, 1, 2].forEach((i) => setTimeout(() => { ding(i + 2); shoot({ k: "hoa", x: r.left + r.width * (0.1 + 0.4 * i), y: r.top - 40 - 40 * (i % 2), p: 0.8 }); }, i * 180)); }
       else if (kind === "lau") { jump(what!.querySelector(".lau"), [1, 0.86, 1.08, 0.97, 1].map((n) => ({ transform: `scaleY(${n})` })), 700); ding(2); }
       else { count++; shoot({ k: "hoa", x, y, p: held < 0.4 ? 0.85 : Math.min(2, 0.9 + held * 0.6), s: held > 1.3 || count % 5 === 0 || document.documentElement.dataset.theme === "valentine" ? "tim" : undefined }); }
     };

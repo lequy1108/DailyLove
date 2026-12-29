@@ -4,6 +4,7 @@ import { newYear } from "@/lib/nam-moi";
 import { tetSeason } from "@/lib/tet";
 import { Couple } from "./Couple";
 import { BeachCouple } from "./BeachCouple";
+import { Party2 } from "./PartyCouple";
 import { Peach, PotFire } from "./Que";
 
 /* Cảnh trang trí hai bên trên màn hình rộng. Mỗi cảnh vẽ trong khung 320 x 640, chân ở y = 640. */
@@ -75,10 +76,7 @@ const L: Record<Theme, ReactNode> = {
     <Stem x={60} y={650} h={250} c="#ea5f92" k={1} /><Stem x={134} y={650} h={400} c="#f7b32b" k={3} bend={-20} /><Stem x={214} y={650} h={300} c="#fff" k={5} /><Stem x={276} y={650} h={160} c="#f48a6a" k={2} bend={-12} />
     <g transform="translate(236 210)"><g className="d-float"><path d="M0 0c-10-34-46-34-42-8 2 14 20 16 42 8 10-34 46-34 42-8-2 14-20 16-42 8ZM0 2c-22 0-34 14-24 24 10 8 20-4 24-24 4 20 14 32 24 24 10-10-2-24-24-24Z" fill="#b92c63" /><path d="M0-8v30" stroke="#1c3a24" strokeWidth="5" strokeLinecap="round" /></g></g>
   </>,
-  sinhnhat: <>
-    <Balloon x={90} y={120} c="#ef4f37" s={1.35} /><Balloon x={200} y={190} c="#2aa39a" s={1.2} /><Balloon x={76} y={320} c="#f58fb0" /><Balloon x={220} y={400} c="#fff" s={0.85} />
-    <Gift x={40} y={632} c="#2aa39a" b="#fff" w={120} h={84} /><Gift x={176} y={632} c="#f58fb0" b="#ef4f37" w={92} h={60} />
-  </>,
+  sinhnhat: <><g transform="translate(150 630)"><Party2 /></g></>,
   kyniem: <>
     <Star x={60} y={90} c="#ffd0a8" /><Star x={250} y={60} s={0.7} c="#ffd0a8" /><Star x={280} y={230} c="#ff9d77" s={0.8} /><Heart x={160} y={150} s={1.3} r={-8} c="#ff5f73" /><Heart x={86} y={250} s={0.6} r={12} c="#ff9d77" />
     <Stem x={112} y={560} h={150} c="#ff5f73" k={1} n={8} leaf="#7f9a63" /><Stem x={160} y={560} h={220} c="#ff9d77" k={3} n={8} leaf="#7f9a63" bend={-12} /><Stem x={208} y={560} h={130} c="#ff5f73" k={5} n={8} leaf="#7f9a63" />
@@ -119,12 +117,7 @@ const R: Record<Theme, ReactNode> = {
     <Stem x={46} y={650} h={170} c="#f7b32b" k={2} /><Stem x={112} y={650} h={310} c="#fff" k={4} bend={-16} /><Stem x={190} y={650} h={420} c="#ea5f92" k={1} /><Stem x={264} y={650} h={240} c="#f48a6a" k={6} bend={-14} />
     <g transform="translate(76 250) scale(.8)"><g className="d-float" style={delay(3)}><path d="M0 0c-10-34-46-34-42-8 2 14 20 16 42 8 10-34 46-34 42-8-2 14-20 16-42 8ZM0 2c-22 0-34 14-24 24 10 8 20-4 24-24 4 20 14 32 24 24 10-10-2-24-24-24Z" fill="#f7b32b" /><path d="M0-8v30" stroke="#1c3a24" strokeWidth="5" strokeLinecap="round" /></g></g>
   </>,
-  sinhnhat: <>
-    <Balloon x={226} y={120} c="#f58fb0" s={1.3} /><Balloon x={112} y={210} c="#ef4f37" s={1.1} />
-    {[104, 160, 216].map((x, i) => <g key={x}><rect x={x - 6} y="402" width="12" height="46" rx="4" fill={["#2aa39a", "#ef4f37", "#2aa39a"][i]} /><path className="d-flame" style={delay(i)} d={`M${x} 372c12 14 10 26 0 28-10-2-12-14 0-28Z`} fill="#ff8a1f" /></g>)}
-    <rect x="76" y="446" width="168" height="80" rx="16" fill="#fff" /><path d="M76 470v-8q0-16 16-16h136q16 0 16 16v8c0 22-24 22-24 2 0 26-32 26-32 2 0 20-28 20-28 0 0 26-32 26-32 0 0 22-28 20-28-2 0 20-24 18-24-2Z" fill="#f58fb0" />
-    <rect x="40" y="520" width="240" height="100" rx="18" fill="#fff" /><path d="M40 548v-10q0-18 18-18h204q18 0 18 18v10c0 24-30 24-30 2 0 30-38 28-38 2 0 24-34 24-34 0 0 30-38 28-38 0 0 24-34 22-34-2 0 28-36 26-36 0 0 20-30 18-30-2Z" fill="#ef4f37" /><rect x="18" y="616" width="284" height="18" rx="9" fill="#2aa39a" />
-  </>,
+  sinhnhat: <></>,
   kyniem: <>
     <circle cx="214" cy="130" r="58" fill="#ffd0a8" /><circle cx="238" cy="114" r="52" fill="var(--bg)" /><Star x={80} y={90} c="#ffd0a8" /><Star x={120} y={220} s={0.7} c="#ff9d77" /><Star x={270} y={280} c="#ffd0a8" s={0.8} /><Heart x={160} y={330} s={0.7} c="#ff5f73" />
     {[[70, 12], [250, -12]].map(([x, r]) => <g key={x} transform={`translate(${x} 632) rotate(${r})`}><path d="M-40-236h80c4 66-6 112-40 116-34-4-44-50-40-116Z" fill="#fff3" stroke="#ffeee2" strokeWidth="4" /><path d="M-41-200h82c-2 44-12 72-41 76-29-4-39-32-41-76Z" fill="#ffb877" /><path d="M0-120V-6M-34-4h68" stroke="#ffeee2" strokeWidth="7" strokeLinecap="round" />{[[-14, -170], [10, -186], [2, -150]].map(([a, b], i) => <circle key={i} className="d-blink" style={delay(i * 1.4)} cx={a} cy={b} r="4" fill="#fff" />)}</g>)}
@@ -151,7 +144,7 @@ export function SideDecor({ theme }: { theme: Theme }) {
 /* Khung cắt gọn từ cảnh bên phải, đặt cạnh số ngày trên điện thoại */
 const CROP: Record<Theme, string> = {
   noel: "0 326 350 320", nammoi: "0 0 236 210", tet: "0 0 236 210", valentine: "-8 0 256 212", hoa: "0 190 320 456",
-  sinhnhat: "8 358 304 288", kyniem: "14 384 292 262", thuong: "10 336 310 308",
+  sinhnhat: "-10 -152 256 366", kyniem: "14 384 292 262", thuong: "10 336 310 308",
 };
 const GROUND: Partial<Record<Theme, string>> = { noel: "#fff", hoa: "#a9cf9c" };
 export function HeroArt({ theme }: { theme: Theme }) {
@@ -159,7 +152,7 @@ export function HeroArt({ theme }: { theme: Theme }) {
   return (
     <svg className="hero-art" viewBox={CROP[theme]} preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       {theme === "noel" && <ellipse cx="174" cy="618" rx="174" ry="26" fill={ground} />}
-      {theme === "noel" ? SnowPals : theme === "nammoi" || theme === "tet" || theme === "valentine" ? <g transform="translate(118 206)">{theme === "valentine" ? <BeachCouple /> : <Couple tet={theme === "tet"} />}</g> : R[theme]}
+      {theme === "noel" ? SnowPals : theme === "nammoi" || theme === "tet" || theme === "valentine" || theme === "sinhnhat" ? <g transform="translate(118 206)">{theme === "sinhnhat" ? <Party2 /> : theme === "valentine" ? <BeachCouple /> : <Couple tet={theme === "tet"} />}</g> : R[theme]}
       {theme === "hoa" && <ellipse cx="160" cy="632" rx="158" ry="14" fill={ground} />}
     </svg>
   );

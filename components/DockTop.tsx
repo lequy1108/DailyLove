@@ -47,8 +47,8 @@ const TOP: Record<Theme, (year: number) => ReactNode> = {
     {[[34, 52, 0.7, "#ea5f92"], [72, 58, 0.48, "#fff"], [116, 54, 0.62, "#f7b32b"], [160, 58, 0.5, "#f48a6a"], [204, 52, 0.68, "#fff"], [246, 57, 0.5, "#ea5f92"], [290, 53, 0.64, "#f48a6a"], [332, 58, 0.48, "#f7b32b"], [376, 52, 0.7, "#ea5f92"], [414, 58, 0.52, "#fff"]].map(([x, y, s, c]) => <Flower key={x as number} x={x as number} y={y as number} s={s as number} c={c as string} m={c === "#f7b32b" ? "#b5651d" : "#ffd34e"} />)}
   </>,
   sinhnhat: () => <>
-    {[88, 176, 264, 352].map((x, i) => <g key={x}><rect x={x - 5} y="26" width="10" height="32" rx="4" fill={i % 2 ? "#2aa39a" : "#ef4f37"} /><path d={`M${x - 5} 36l10-6M${x - 5} 46l10-6`} stroke="#fff" strokeWidth="2.500" /><path className="d-flame" style={late(i * 0.4)} d={`M${x} 6c8 9 7 17 0 18-7-1-8-9 0-18Z`} fill="#ff8a1f" /><path className="d-flame" style={late(i * 0.4)} d={`M${x} 13c4 5 3 9 0 10-3-1-4-5 0-10Z`} fill="#ffe27a" /></g>)}
-    <path d={ICING} fill="#f58fb0" /><path d="M20 55Q120 51 220 54T420 55" fill="none" stroke="#ffc4d6" strokeWidth="3" strokeLinecap="round" /><Sprinkles />
+    {[88, 176, 264, 352].map((x, i) => <g key={x}><rect x={x - 5} y="26" width="10" height="32" rx="4" fill={i % 2 ? "#3d7f8a" : "#c8553f"} /><path d={`M${x - 5} 36l10-6M${x - 5} 46l10-6`} stroke="#fff" strokeWidth="2.500" /><path className="d-flame" style={late(i * 0.4)} d={`M${x} 6c8 9 7 17 0 18-7-1-8-9 0-18Z`} fill="#ff8a1f" /><path className="d-flame" style={late(i * 0.4)} d={`M${x} 13c4 5 3 9 0 10-3-1-4-5 0-10Z`} fill="#ffe27a" /></g>)}
+    <path d={ICING} fill="#f3dfc3" /><path d="M20 55Q120 51 220 54T420 55" fill="none" stroke="#fff6e4" strokeWidth="3" strokeLinecap="round" /><path d="M70 62h0M150 66h0M236 63h0M318 66h0M392 62h0" stroke="#c8553f" strokeWidth="6" strokeLinecap="round" /><path d="M110 67h0M196 65h0M278 67h0M356 64h0" stroke="#e0a13c" strokeWidth="5" strokeLinecap="round" />
   </>,
   kyniem: () => <>
     <path d="M4 60Q58 78 112 60T220 60 328 60 436 60" fill="none" stroke="#ffb79a" strokeWidth="2.500" />
